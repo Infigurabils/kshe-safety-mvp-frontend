@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>세이프원 — AI 안전관리</title>
+<style>
+  /* === 기본 리셋 === */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif;
+    background: #f5f5f5;
+    color: #222;
+    min-height: 100vh;
+    padding: 16px;
+  }
+  .container { max-width: 640px; margin: 0 auto; }
+  
+  /* === 헤더 === */
+  header { background: #1a5276; color: white; padding: 16px 20px; border-radius: 12px 12px 0 0; margin-bottom: 0; }
+  header h1 { font-size: 1.2rem; font-weight: 600; }
+  header .subtitle { font-size: 0.8rem; opacity: 0.85; margin-top: 4px; }
+  
+  /* === 카드 === */
+  .card {
+    background: white;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  .card-title { font-size: 1rem; font-weight: 600; margin-bottom: 12px; color: #1a5276; }
+  
+  /* === 버튼 === */
+  button {
+    display: inline-block;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    width: 100%;
+    touch-action: manipulation;
+  }
+  button:active { transform: scale(0.98); }
+  .btn-primary { background: #1a5276; color: white; }
+  .btn-primary:hover { background: #154360; }
+  .btn-secondary { background: #e8e8e8; color: #333; }
+  .btn-danger { background: #c0392b; color: white; }
+  .btn-success { background: #27ae60; color: white; }
+  .btn-small { padding: 8px 12px; font-size: 0.85rem; width: auto; }
+  .btn-block { width: 100%; margin-bottom: 8px; }
+  
+  /* === 입력 필드 === */
+  input, textarea, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-family: inherit;
+    margin-bottom: 12px;
+    background: #fafafa;
+  }
+  textarea { min-height: 100px; resize: vertical; }
+  label { font-size: 0.85rem; color: #555; margin-bottom: 4px; display: block; }
+  
+  /* === 상태 배지 === */
+  .badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: uppercase;
+  }
+  .badge-reported { background: #f39c12; color: white; }
+  .badge-review { background: #3498db; color: white; }
+  .badge-decided { background: #9b59b6; color: white; }
+  .badge-done { background: #27ae60; color: white; }
+  .badge-confirm { background: #e74c3c; color: white; }
+  
+  /* === 리스트 === */
+  .report-item {
+    padding: 14px;
+    border-bottom: 1px solid #eee;
+    cursor: pointer;
+  }
+  .report-item:last-child { border-bottom: none; }
+  .report-item:hover { background: #f9f9f9; }
+  .report-item .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .report-item .content { font-size: 0.9rem; color: #555; line-height: 1.4; }
+  .report-item .meta { font-size: 0.75rem; color: #999; margin-top: 6px; }
+  
+  /* === 모달 === */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 100;
+    justify-content: center;
+    align-items: center;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    background: white;
+    border-radius: 16px;
+    padding: 24px;
+    width: 90%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal h2 { font-size: 1.1rem; margin-bottom: 16px; color: #1a5276; }
+  .modal .close-btn {
+    float: right;
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: #999;
+    padding: 0 4px;
+  }
+  
+  /* === 결과 표현 === */
+  .ai-result {
+    background: #f0f7ff;
+    border: 1px solid #bdd7ee;
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .ai-result .hazard-type {
+    font-size: 0.85rem;
+    color: #1a5276;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .risk-item {
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .risk-item .item-title { font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; }
+  .risk-item .item-detail { font-size: 0.8rem; color: #666; line-height: 1.4; }
+  .risk-item .evidence {
+    font-size: 0.75rem;
+    color: #1a5276;
+    background: #f0f7ff;
+    padding: 6px 8px;
+    border-radius: 4px;
+    margin-top: 6px;
+  }
+  .risk-item .confirm-needed {
+    display: inline-block;
+    background: #e74c3c;
+    color: white;
+    font-size: 0.7rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-left: 6px;
+  }
+  
+  /* === 로그인 화면 === */
+  .role-btn {
+    padding: 16px;
+    margin-bottom: 12px;
+    border: 2px solid #1a5276;
+    border-radius: 12px;
+    background: white;
+    cursor: pointer;
+    text-align: center;
+    touch-action: manipulation;
+  }
+  .role-btn:active { background: #eaf2f8; }
+  .role-btn .icon { font-size: 2rem; margin-bottom: 8px; }
+  .role-btn .label { font-weight: 600; font-size: 1rem; }
+  .role-btn .desc { font-size: 0.8rem; color: #666; }
+  
+  .hidden { display: none; }
+  
+  /* === 관리자 전용 === */
+  .manager-bar {
+    background: #1a5276;
+    color: white;
+    padding: 10px 16px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .manager-bar .name { font-weight: 600; }
+  .manager-bar .logout { background: rgba(255,255,255,0.2); color: white; border: none; padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; }
+  
+  /* 반응형 최적화 */
+  @media (min-width: 640px) {
+    body { padding: 24px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- ====== 로그인 / 역할 선택 ====== -->
+  <div id="login-view">
+    <div style="text-align:center; margin-bottom:20px;">
+      <div style="font-size:3rem; margin-bottom:8px;">🛡️</div>
+      <h1 style="color:#1a5276;">세이프원</h1>
+      <p style="color:#666; font-size:0.9rem;">AI 안전관리 올인원 MVP</p>
+    </div>
+    
+    <div class="card">
+      <div class="card-title">어떤 역할로 이용하시나요?</div>
+      <div class="role-btn" onclick="selectRole('worker')">
+        <div class="icon">👷</div>
+        <div class="label">현장 직원</div>
+        <div class="desc">위험을 발견하면 텍스트로 신고합니다</div>
+      </div>
+      <div class="role-btn" onclick="selectRole('manager')">
+        <div class="icon">👨‍💼</div>
+        <div class="label">안전관리 겸직 관리자</div>
+        <div class="desc">신고된 위험을 검토·결정하고 조치를 확정합니다</div>
+      </div>
+    </div>
+    
+    <div class="card" style="background:#fff3cd; border-color:#ffc107;">
+      <p style="font-size:0.8rem; color:#856404;">
+        ⚠️ 이 서비스는 <strong>초안</strong>을 제공합니다. 최종 위험 정도와 조치 판단은 관리자가 수행합니다.
+        AI는 산업안전보건법 및 KOSHA Guide 근거를 제시하되, 근거가 불충분하면 <strong>"확인 필요"</strong>로 표시합니다.
+      </p>
+    </div>
+  </div>
+
+  <!-- ====== 현장 직원 화면 ====== -->
+  <div id="worker-view" class="hidden">
+    <header>
+      <h1>세이프원 — 위험 신고</h1>
+      <div class="subtitle">현장 직원용 · 휴대폰에서 바로 신고</div>
+    </header>
+    
+    <div class="card">
+      <div class="card-title">📝 위험 신고하기</div>
+      <form id="report-form">
+        <label for="machine-type">기계·설비 유형</label>
+        <select id="machine-type" name="machine_type">
+          <option value="">선택 (없으면 비워두세요)</option>
+          <option value="프레스">프레스</option>
+          <option value="절곡기">절곡기</option>
+          <option value="컨베이어">컨베이어</option>
+          <option value="지게차">지게차</option>
+          <option value="산업용 로봇">산업용 로봇</option>
+          <option value="선반">선반</option>
+          <option value="드릴">드릴·밀링</option>
+          <option value="기타">기타 기계·설비</option>
+        </select>
+        
+        <label for="report-content">위험 내용 (간단히 적어주세요)</label>
+        <textarea id="report-content" name="content" placeholder="예: 프레스 덮개가 빠져서 손이 끼일 위험이 있습니다." required></textarea>
+        
+        <button type="submit" class="btn-primary">🚨 신고 제출</button>
+      </form>
+    </div>
+    
+    <div class="card">
+      <div class="card-title">📋 내 신고 내역</div>
+      <div id="worker-reports">
+        <p style="color:#999; font-size:0.85rem;">신고 내역이 없습니다.</p>
+      </div>
+    </div>
+    
+    <div class="card">
+      <button class="btn-secondary" onclick="switchRole()">← 역할 바꾸기</button>
+    </div>
+  </div>
+
+  <!-- ====== 관리자 화면 ====== -->
+  <div id="manager-view" class="hidden">
+    <header>
+      <h1>세이프원 — 관리자 검토</h1>
+      <div class="subtitle" id="manager-subtitle">안전관리 겸직 관리자용</div>
+    </header>
+    
+    <div class="manager-bar">
+      <span class="name" id="manager-name-display">관리자</span>
+      <button class="logout" onclick="switchRole()">← 역할 변경</button>
+    </div>
+    
+    <div class="card">
+      <div class="card-title">📋 검토가 필요한 신고</div>
+      <div id="manager-reviews">
+        <p style="color:#999; font-size:0.85rem;">검토할 신고가 없습니다.</p>
+      </div>
+    </div>
+    
+    <div class="card">
+      <div class="card-title">✅ 조치 완료된 신고</div>
+      <div id="manager-done">
+        <p style="color:#999; font-size:0.85rem;">완료된 신고가 없습니다.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ====== 검토 모달 ====== -->
+<div class="modal-overlay" id="review-modal">
+  <div class="modal">
+    <button class="close-btn" onclick="closeReviewModal()">&times;</button>
+    <h2>📋 위험 검토 및 확정</h2>
+    <div id="modal-report-info"></div>
+    <div style="margin:12px 0; font-size:0.85rem; color:#c0392b; background:#fde8e8; padding:8px; border-radius:6px;">
+      ⚠️ AI는 초안만 제공했습니다. <strong>최종 위험 정도 결정과 조치 확정은 관리자의 권한</strong>입니다.
+    </div>
+    
+    <div id="modal-ai-result"></div>
+    
+    <form id="review-form" style="margin-top:16px;">
+      <input type="hidden" id="modal-report-id">
+      
+      <label for="modal-risk-level">위험 정도 결정 (필수)</label>
+      <select id="modal-risk-level" required>
+        <option value="">선택하세요</option>
+        <option value="낮음">낮음 — 즉각 조치 불필요, 모니터링</option>
+        <option value="보통">보통 — 일정 내 조치 필요</option>
+        <option value="높음">높음 — 즉시 조치 또는 작업 중지 고려</option>
+      </select>
+      
+      <label for="modal-measures">확정된 감소대책 (필수)</label>
+      <textarea id="modal-measures" placeholder="조치 내용을 구체적으로 적어주세요." required></textarea>
+      
+      <label for="modal-assign">조치 담당자 (선택)</label>
+      <input type="text" id="modal-assign" placeholder="예: 생산과장 박씨">
+      
+      <label for="modal-due">조치 기한 (선택, YYYY-MM-DD)</label>
+      <input type="date" id="modal-due">
+      
+      <button type="submit" class="btn-primary" style="margin-top:8px;">✅ 확정 및 저장</button>
+    </form>
+  </div>
+</div>
+
+<script>
+// ========== 상태 ==========
+const API = 'https://kshe-safety-mvp-backend-production.up.railway.app';  // 배포 시 변경
+let currentRole = null;
+let workplaces = [];
+
+// ========== 역할 선택 ==========
+function selectRole(role) {
+  currentRole = role;
+  document.getElementById('login-view').classList.add('hidden');
+  
+  if (role === 'worker') {
+    document.getElementById('worker-view').classList.remove('hidden');
+    loadWorkerReports();
+  } else {
+    document.getElementById('manager-view').classList.remove('hidden');
+    document.getElementById('manager-name-display').textContent = '안전관리자 (겸직)';
+    loadManagerReviews();
+  }
+}
+
+function switchRole() {
+  currentRole = null;
+  document.getElementById('worker-view').classList.add('hidden');
+  document.getElementById('manager-view').classList.add('hidden');
+  document.getElementById('login-view').classList.remove('hidden');
+}
+
+// ========== API 호출 ==========
+async function apiFetch(path, options = {}) {
+  const res = await fetch(API + path, {
+    headers: { 'Content-Type': 'application/json', ...options.headers },
+    ...options,
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || 'API 오류');
+  }
+  return res.json();
+}
+
+// ========== 현장 직원 ==========
+async function loadWorkerReports() {
+  try {
+    const reports = await apiFetch('/api/reports?workplace_id=1');
+    const container = document.getElementById('worker-reports');
+    if (!reports.length) {
+      container.innerHTML = '<p style="color:#999; font-size:0.85rem;">신고 내역이 없습니다.</p>';
+      return;
+    }
+    container.innerHTML = reports.map(r => `
+      <div class="report-item">
+        <div class="head">
+          <span class="badge badge-${r.status === '완료' ? 'done' : r.status === '확정' ? 'decided' : r.status === '검토중' ? 'review' : 'reported'}">${r.status}</span>
+          <span class="meta">${new Date(r.created_at).toLocaleString('ko')}</span>
+        </div>
+        <div class="content">${escapeHtml(r.content)}</div>
+        <div class="meta">기계: ${r.machine_type || '미지정'}</div>
+      </div>
+    `).join('');
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+document.getElementById('report-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type=submit]');
+  btn.disabled = true;
+  btn.textContent = '신고 중...';
+  
+  try {
+    const data = {
+      workplace_id: 1,
+      content: document.getElementById('report-content').value,
+      machine_type: document.getElementById('machine-type').value || null,
+      reporter_name: '현장 직원',
+    };
+    const result = await apiFetch('/api/report', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+    
+    document.getElementById('report-content').value = '';
+    alert('신고 접수 완료! AI 분석 중입니다.');
+    loadWorkerReports();
+  } catch (e) {
+    alert('신고 실패: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🚨 신고 제출';
+  }
+});
+
+// ========== 관리자 ==========
+async function loadManagerReviews() {
+  try {
+    const reports = await apiFetch('/api/reports?workplace_id=1');
+    const undecided = reports.filter(r => !['완료'].includes(r.status));
+    const done = reports.filter(r => r.status === '완료');
+    
+    const revContainer = document.getElementById('manager-reviews');
+    const doneContainer = document.getElementById('manager-done');
+    
+    if (!undecided.length) {
+      revContainer.innerHTML = '<p style="color:#999; font-size:0.85rem;">검토할 신고가 없습니다.</p>';
+    } else {
+      revContainer.innerHTML = undecided.map(r => {
+        let statusBadge = 'badge-reported';
+        if (r.status === '확정') statusBadge = 'badge-decided';
+        else if (r.status === '검토중') statusBadge = 'badge-review';
+        
+        return `
+          <div class="report-item" onclick="openReviewModal(${r.id})">
+            <div class="head">
+              <span class="badge ${statusBadge}">${r.status}</span>
+              <span class="meta">${new Date(r.created_at).toLocaleString('ko')}</span>
+            </div>
+            <div class="content">${escapeHtml(r.content)}</div>
+            <div class="meta">기계: ${r.machine_type || '미지정'}</div>
+          </div>
+        `;
+      }).join('');
+    }
+    
+    if (!done.length) {
+      doneContainer.innerHTML = '<p style="color:#999; font-size:0.85rem;">완료된 신고가 없습니다.</p>';
+    } else {
+      doneContainer.innerHTML = done.map(r => `
+        <div class="report-item">
+          <div class="head">
+            <span class="badge badge-done">완료</span>
+            <span class="meta">${new Date(r.created_at).toLocaleString('ko')}</span>
+          </div>
+          <div class="content">${escapeHtml(r.content)}</div>
+        </div>
+      `).join('');
+    }
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+// ========== 검토 모달 ==========
+function openReviewModal(reportId) {
+  document.getElementById('modal-report-id').value = reportId;
+  const modal = document.getElementById('review-modal');
+  modal.classList.add('active');
+  
+  // AI 결과 표시
+  apiFetch('/api/reports?workplace_id=1')
+    .then(reports => {
+      const r = reports.find(rr => rr.id === reportId);
+      if (!r) return;
+      document.getElementById('modal-report-info').innerHTML = `
+        <div class="card-title">신고 내용</div>
+        <p style="font-size:0.9rem;">${escapeHtml(r.content)}</p>
+        <p style="font-size:0.75rem; color:#999;">기계: ${r.machine_type || '미지정'} · ${new Date(r.created_at).toLocaleString('ko')}</p>
+      `;
+      
+      try {
+        const analysis = JSON.parse(r.ai_analysis || '{}');
+        let html = '<div class="card-title" style="margin-top:12px;">AI 분석 초안</div>';
+        
+        if (analysis.hazard_type) {
+          html += `<div class="ai-result">
+            <div class="hazard-type">⚠️ 위험 유형: ${escapeHtml(analysis.hazard_type)}</div>
+            <div style="font-size:0.85rem; color:#555;">${escapeHtml(analysis.description || '')}</div>
+          </div>`;
+        }
+        
+        if (analysis.risk_items) {
+          html += '<div class="card-title" style="font-size:0.9rem;">위험성평가 항목 초안</div>';
+          analysis.risk_items.forEach((item, i) => {
+            const needsConfirm = item.needs_confirmation;
+            html += `
+              <div class="risk-item">
+                <div class="item-title">
+                  ${i+1}. ${escapeHtml(item.item || '항목')}
+                  ${needsConfirm ? '<span class="confirm-needed">확인 필요</span>' : ''}
+                </div>
+                <div class="item-detail">
+                  <strong>현재 상태:</strong> ${escapeHtml(item.current_state || '')}
+                </div>
+                <div class="item-detail" style="margin-top:4px;">
+                  <strong>AI 초안 위험 정도:</strong> ${escapeHtml(item.risk_level_draft || '미정')} 
+                  <span style="color:#999; font-size:0.7rem;">(최종 결정은 관리자)</span>
+                </div>
+                ${item.evidence ? `<div class="evidence"><strong>근거:</strong> ${escapeHtml(item.evidence)}</div>` : ''}
+                ${item.reduction_measures && item.reduction_measures.length ? `
+                  <div class="item-detail" style="margin-top:6px;">
+                    <strong>감소대책 초안:</strong>
+                    <ul>
+                      ${item.reduction_measures.map(m => `<li>${escapeHtml(m)}</li>`).join('')}
+                    </ul>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          });
+        }
+        
+        document.getElementById('modal-ai-result').innerHTML = html;
+      } catch (e) {
+        document.getElementById('modal-ai-result').innerHTML = 
+          '<p style="color:#999; font-size:0.8rem;">AI 분석 결과를 파싱할 수 없습니다.</p>';
+      }
+    });
+}
+
+function closeReviewModal() {
+  document.getElementById('review-modal').classList.remove('active');
+}
+
+document.getElementById('review-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type=submit]');
+  btn.disabled = true;
+  btn.textContent = '저장 중...';
+  
+  try {
+    const data = {
+      report_id: parseInt(document.getElementById('modal-report-id').value),
+      risk_level: document.getElementById('modal-risk-level').value,
+      reduction_measures: document.getElementById('modal-measures').value,
+      assigned_to: document.getElementById('modal-assign').value || null,
+      due_date: document.getElementById('modal-due').value ? 
+        new Date(document.getElementById('modal-due').value + 'T00:00:00').toISOString() : null,
+    };
+    
+    await apiFetch('/api/reviews', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+    
+    closeReviewModal();
+    alert('검토 및 확정 완료!');
+    loadManagerReviews();
+  } catch (e) {
+    alert('저장 실패: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '✅ 확정 및 저장';
+  }
+});
+
+// ========== 유틸리티 ==========
+function escapeHtml(str) {
+  if (!str) return '';
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ========== 초기 로드 ==========
+// 서버에서 workplace 목록 가져오기 (필요시)
+// apiFetch('/api/workplaces').then(data => { workplaces = data; });
+</script>
+</body>
+</html>
