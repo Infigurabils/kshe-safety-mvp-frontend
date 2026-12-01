@@ -336,6 +336,13 @@
     
     <div id="modal-ai-result"></div>
     
+    <div id="modal-action-complete" class="hidden" style="margin:16px 0; padding:12px; background:#e8f5e9; border-radius:8px; border:1px solid #a5d6a7;">
+      <p style="font-size:0.85rem; color:#2e7d32; margin-bottom:8px;">✅ 이 신고는 이미 <strong>확정</strong>되었습니다.</p>
+      <p style="font-size:0.8rem; color:#555; margin-bottom:12px;">조치 완료 처리를 하면 신고가 <strong>완료</strong> 상태로 변경되고, 모든 조치 항목이 완료 처리됩니다.</p>
+      <button id="btn-complete-action" class="btn-success" style="width:100%;">✅ 조치 완료 처리</button>
+      <p id="complete-action-msg" style="font-size:0.8rem; color:#999; margin-top:8px; display:none;"></p>
+    </div>
+    
     <form id="review-form" style="margin-top:16px;">
       <input type="hidden" id="modal-report-id">
       
@@ -559,7 +566,7 @@ function openReviewModal(reportId) {
         <p style="font-size:0.75rem; color:#999;">기계: ${r.machine_type || '미지정'} · ${new Date(r.created_at).toLocaleString('ko')}</p>
       `;
       
-      // 이미 확정된 신고면 폼 readonly + 경고
+      // 이미 확정된 신고면 폼 readonly + 경고 + 조치 완료 패널 표시
       if (r.status === '확정') {
         const fields = ['modal-risk-level', 'modal-measures', 'modal-assign', 'modal-due'];
         fields.forEach(id => {
@@ -574,6 +581,8 @@ function openReviewModal(reportId) {
           warning.innerHTML = '⚠️ 이 신고는 이미 <strong>확정</strong>되었습니다. 위험 정도와 감소대책이 결정되어 있으며, 수정하실 수 없습니다.<br>조치 완료 후 "조치 완료" 처리해주세요.';
           document.getElementById('review-form').querySelector('label[for="modal-risk-level"]').before(warning);
         }
+        // 조치 완료 패널 보이기
+        document.getElementById('modal-action-complete').classList.remove('hidden');
         // submit 버튼 비활성화
         const submitBtn = document.querySelector('#review-form button[type=submit]');
         if (submitBtn) submitBtn.disabled = true;
@@ -678,6 +687,38 @@ document.getElementById('review-form').addEventListener('submit', async (e) => {
   } finally {
     btn.disabled = false;
     btn.textContent = '✅ 확정 및 저장';
+  }
+});
+
+// ========== 조치 완료 버튼 ==========
+document.getElementById('btn-complete-action').addEventListener('click', async () => {
+  const btn = document.getElementById('btn-complete-action');
+  const msg = document.getElementById('complete-action-msg');
+  btn.disabled = true;
+  btn.textContent = '처리 중... ⏳';
+  msg.style.display = 'none';
+  
+  try {
+    const reportId = parseInt(document.getElementById('modal-report-id').value);
+    await apiFetch('/api/actions/complete', {
+      method: 'POST',
+      body: JSON.stringify({ report_id: reportId }),
+    });
+    msg.style.display = 'block';
+    msg.style.color = '#2e7d32';
+    msg.textContent = '✅ 조치 완료 처리됐습니다!';
+    btn.textContent = '✅ 완료됨';
+    // 모달 닫기
+    setTimeout(() => {
+      closeReviewModal();
+      loadManagerReviews();
+    }, 1200);
+  } catch (e) {
+    msg.style.display = 'block';
+    msg.style.color = '#c0392b';
+    msg.textContent = '처리 실패: ' + e.message;
+    btn.disabled = false;
+    btn.textContent = '✅ 조치 완료 처리';
   }
 });
 
