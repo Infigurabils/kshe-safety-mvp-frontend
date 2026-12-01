@@ -297,9 +297,16 @@
     </div>
     
     <div class="card">
-      <div class="card-title">📋 검토가 필요한 신고</div>
+      <div class="card-title">📋 검토가 필요한 신고 (아직 검토 전)</div>
       <div id="manager-reviews">
         <p style="color:#999; font-size:0.85rem;">검토할 신고가 없습니다.</p>
+      </div>
+    </div>
+    
+    <div class="card" style="border-left: 4px solid #9b59b6;">
+      <div class="card-title">⏳ 조치 대기 (확정됐으나 조치 미완료)</div>
+      <div id="manager-pending">
+        <p style="color:#999; font-size:0.85rem;">조치 대기 항목이 없습니다.</p>
       </div>
     </div>
     
@@ -452,19 +459,23 @@ document.getElementById('report-form').addEventListener('submit', async (e) => {
 async function loadManagerReviews() {
   try {
     const reports = await apiFetch('/api/reports?workplace_id=1');
-    const undecided = reports.filter(r => !['완료'].includes(r.status));
+    // 검토가 필요한 신고 = 아직 검토 전 (신고됨 + 검토중)
+    const undecided = reports.filter(r => ['신고됨', '검토중'].includes(r.status));
+    // 조치 대기 = 확정됐으나 조치 미완료
+    const pending = reports.filter(r => r.status === '확정');
     const done = reports.filter(r => r.status === '완료');
     
     const revContainer = document.getElementById('manager-reviews');
+    const pendingContainer = document.getElementById('manager-pending');
     const doneContainer = document.getElementById('manager-done');
     
+    // 검토가 필요한 신고
     if (!undecided.length) {
       revContainer.innerHTML = '<p style="color:#999; font-size:0.85rem;">검토할 신고가 없습니다.</p>';
     } else {
       revContainer.innerHTML = undecided.map(r => {
         let statusBadge = 'badge-reported';
-        if (r.status === '확정') statusBadge = 'badge-decided';
-        else if (r.status === '검토중') statusBadge = 'badge-review';
+        if (r.status === '검토중') statusBadge = 'badge-review';
         
         return `
           <div class="report-item" onclick="openReviewModal(${r.id})">
@@ -479,6 +490,25 @@ async function loadManagerReviews() {
       }).join('');
     }
     
+    // 조치 대기 (확정됐으나 조치 미완료) — 클릭 시 읽기 전용 모달
+    if (!pending.length) {
+      pendingContainer.innerHTML = '<p style="color:#999; font-size:0.85rem;">조치 대기 항목이 없습니다.</p>';
+    } else {
+      pendingContainer.innerHTML = pending.map(r => {
+        return `
+          <div class="report-item" onclick="openReviewModal(${r.id})">
+            <div class="head">
+              <span class="badge badge-decided">확정</span>
+              <span class="meta">${new Date(r.created_at).toLocaleString('ko')}</span>
+            </div>
+            <div class="content">${escapeHtml(r.content)}</div>
+            <div class="meta">기계: ${r.machine_type || '미지정'}</div>
+          </div>
+        `;
+      }).join('');
+    }
+    
+    // 조치 완료된 신고
     if (!done.length) {
       doneContainer.innerHTML = '<p style="color:#999; font-size:0.85rem;">완료된 신고가 없습니다.</p>';
     } else {
@@ -502,20 +532,44 @@ function openReviewModal(reportId) {
   document.getElementById('modal-report-id').value = reportId;
   // 폼 초기화 (다른 신고 열 때 이전 값 남지 않게)
   document.getElementById('review-form').reset();
+  // 확정 상태면 readonly 처리할 필드들 미리 저장
   const modal = document.getElementById('review-modal');
   modal.classList.add('active');
   
-  // AI 결과 표시
+  // 신고 상태 확인 및 내용 표시
   apiFetch('/api/reports?workplace_id=1')
     .then(reports => {
       const r = reports.find(rr => rr.id === reportId);
       if (!r) return;
+      
+      // 신고 내용 표시
       document.getElementById('modal-report-info').innerHTML = `
         <div class="card-title">신고 내용</div>
         <p style="font-size:0.9rem;">${escapeHtml(r.content)}</p>
         <p style="font-size:0.75rem; color:#999;">기계: ${r.machine_type || '미지정'} · ${new Date(r.created_at).toLocaleString('ko')}</p>
       `;
       
+      // 이미 확정된 신고면 폼 readonly + 경고
+      if (r.status === '확정') {
+        const fields = ['modal-risk-level', 'modal-measures', 'modal-assign', 'modal-due'];
+        fields.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.disabled = true;
+        });
+        // 경고 메시지 (한 번만 추가)
+        if (!document.getElementById('modal-already-decided-warning')) {
+          const warning = document.createElement('div');
+          warning.id = 'modal-already-decided-warning';
+          warning.style.cssText = 'margin:12px 0; font-size:0.85rem; color:#7d3c98; background:#f0e6f6; padding:8px 12px; border-radius:6px; border-left:4px solid #9b59b6;';
+          warning.innerHTML = '⚠️ 이 신고는 이미 <strong>확정</strong>되었습니다. 위험 정도와 감소대책이 결정되어 있으며, 수정하실 수 없습니다.<br>조치 완료 후 "조치 완료" 처리해주세요.';
+          document.getElementById('review-form').querySelector('label[for="modal-risk-level"]').before(warning);
+        }
+        // submit 버튼 비활성화
+        const submitBtn = document.querySelector('#review-form button[type=submit]');
+        if (submitBtn) submitBtn.disabled = true;
+      }
+      
+      // AI 분석 결과 표시
       try {
         const analysis = JSON.parse(r.ai_analysis || '{}');
         let html = '<div class="card-title" style="margin-top:12px;">AI 분석 초안</div>';
@@ -572,6 +626,11 @@ function closeReviewModal() {
 
 document.getElementById('review-form').addEventListener('submit', async (e) => {
   e.preventDefault();
+  // 이미 확정된 신고면 제출 불가
+  if (document.getElementById('modal-already-decided-warning')) {
+    alert('이 신고는 이미 확정되었습니다. 수정하실 수 없습니다.');
+    return;
+  }
   const measures = document.getElementById('modal-measures').value;
   if (measures.length < 10) {
     alert('감소대책은 최소 10자 이상 작성해주세요. (현재 ' + measures.length + '자)');
