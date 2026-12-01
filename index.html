@@ -428,6 +428,16 @@ async function loadWorkerReports() {
 
 document.getElementById('report-form').addEventListener('submit', async (e) => {
   e.preventDefault();
+  
+  // 내용 검수: 너무 짧고 위험 키워드 없으면 차단
+  const content = document.getElementById('report-content').value;
+  const riskKeywords = ['끼임','추락','감전','파손','위험','안전','고장','노출','떨어짐','베임','화상','사고','이상','손상','깨짐','누출','불','연기','소음','작동','오류','가드','덮개','벨트','회전','끼다','다치다','다침','부러짐','무너짐','새고','터짐','폭발','가스','화학','보호구','미착용','절단','베어','찔림','넘어짐','미끄러짐'];
+  const hasRiskKeyword = riskKeywords.some(k => content.includes(k));
+  if (content.length < 8 && !hasRiskKeyword) {
+    alert('신고 내용이 너무 짧습니다. 어떤 위험인지 구체적으로 적어주세요.\n\n예시:\n- 프레스 덮개가 파손되어 손이 끼일 위험이 있습니다.\n- 컨베이어 벨트가 끊어져 운반물이 떨어질 위험이 있습니다.\n- 지게차 후진 시 직원 충돌 위험이 있습니다.');
+    return;
+  }
+  
   const btn = e.target.querySelector('button[type=submit]');
   btn.disabled = true;
   btn.textContent = 'AI 분석 중... ⏳';
@@ -634,6 +644,11 @@ document.getElementById('review-form').addEventListener('submit', async (e) => {
   const measures = document.getElementById('modal-measures').value;
   if (measures.length < 10) {
     alert('감소대책은 최소 10자 이상 작성해주세요. (현재 ' + measures.length + '자)');
+    return;
+  }
+  // 의미 없는 반복 패턴 차단 (같은 문자 3회 이상 반복, 또는 짧은 패턴 반복)
+  if (/^(.)\1{2,}$/.test(measures) || /^123123+/.test(measures) || /^aaa+/.test(measures) || /^bbb+/.test(measures)) {
+    alert('감소대책 내용이 너무 단순합니다. 구체적인 조치 내용을 적어주세요.\n\n예시:\n- 양수조작 장치 정상 작동 여부 점검 및 고장 부품 수리·교체\n- 파손된 덮개 즉시 보수 또는 교체, 보수 완료 전까지 접근 제한');
     return;
   }
   const btn = e.target.querySelector('button[type=submit]');
