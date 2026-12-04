@@ -505,8 +505,7 @@
           <select id="sort-select" class="filter-select" onchange="applyFilters()">
             <option value="newest">최신순</option>
             <option value="oldest">오래된순</option>
-            <option value="status">상태별</option>
-          </select>
+            </select>
         </div>
         <div id="manager-reports-list">
           <p style="color:#999; font-size:0.85rem;">신고 내역이 없습니다.</p>
@@ -745,9 +744,6 @@ function applyFilters() {
     filtered.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
   } else if (sortValue === 'oldest') {
     filtered.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
-  } else if (sortValue === 'status') {
-    const statusOrder = ['신고됨', '검토중', '확인필요', '확정', '완료'];
-    filtered.sort((a, b) => statusOrder.indexOf(a.status) - statusOrder.indexOf(b.status));
   } else {
     filtered.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
   }
