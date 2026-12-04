@@ -128,7 +128,7 @@
 
 
   .filter-search { width: 100%; padding: 14px 18px; border: 1px solid #ddd; border-radius: 8px; font-size: 1.05rem; margin-bottom: 8px; box-sizing: border-box; }
-  .filter-select { padding: 8px 14px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.9rem; min-width: 110px; }
+  .filter-select { padding: 8px 14px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.9rem; min-width: 110px; width: 110px; }
   .filter-search-row { }
   .filter-sort-row { display: flex; align-items: center; }
   
@@ -376,7 +376,7 @@
     </div>
     
     <div class="card">
-      <div class="card-title">신고 내역</div>
+      <div class="card-title">신고 내역 <span style="float:right; font-size:0.75rem; color:#999;"><span id="worker-current-page">1</span> / <span id="worker-total-pages">1</span> 페이지</span></div>
       <div id="worker-reports">
         <p style="color:#999; font-size:0.85rem;">신고 내역이 없습니다.</p>
       </div>
@@ -564,9 +564,32 @@ async function loadWorkerReports() {
     const container = document.getElementById('worker-reports');
     if (!reports.length) {
       container.innerHTML = '<p style="color:#999; font-size:0.85rem;">신고 내역이 없습니다.</p>';
+      document.getElementById('worker-total-pages').textContent = '1';
       return;
     }
-    container.innerHTML = reports.map(r => `
+    // 페이징
+    const currentPage = parseInt(document.getElementById('worker-current-page').textContent || '1');
+    const pagePerCount = 7;
+    const totalPages = Math.ceil(reports.length / pagePerCount) || 1;
+    const startIndex = (currentPage - 1) * pagePerCount;
+    const paginated = reports.slice(startIndex, startIndex + pagePerCount);
+    document.getElementById('worker-total-pages').textContent = totalPages;
+    
+    // 페이지네이션 UI
+    let paginationHtml = '';
+    if (totalPages > 1) {
+      paginationHtml = '<div class="pagination" style="display:flex; align-items:center; gap:8px; margin-top:12px;">';
+      if (currentPage > 1) {
+        paginationHtml += '<button class="btn-small pagination-btn" onclick="goToWorkerPage(' + (currentPage - 1) + ')">◀ 이전</button>';
+      }
+      paginationHtml += '<span class="page-info">' + currentPage + ' / ' + totalPages + ' 페이지</span>';
+      if (currentPage < totalPages) {
+        paginationHtml += '<button class="btn-small pagination-btn" onclick="goToWorkerPage(' + (currentPage + 1) + ')">다음 ▶</button>';
+      }
+      paginationHtml += '</div>';
+    }
+    
+    container.innerHTML = paginated.map(r => `
       <div class="report-item">
         <div class="head">
           <span class="badge badge-${r.status === '완료' ? 'done' : r.status === '확정' ? 'decided' : r.status === '검토중' ? 'review' : 'reported'}">${r.status}</span>
@@ -575,7 +598,7 @@ async function loadWorkerReports() {
         <div class="content">${escapeHtml(r.content)}</div>
         <div class="meta">기계: ${r.machine_type || '미지정'}</div>
       </div>
-    `).join('');
+    `).join('') + paginationHtml;
   } catch (e) {
     console.error(e);
   }
@@ -639,6 +662,7 @@ let currentStatusFilter = 'all';
 
 function quickFilter(status) {
   currentStatusFilter = status;
+  document.getElementById('current-page').textContent = 1;
   applyFilters();
 }
 
@@ -697,7 +721,7 @@ function applyFilters() {
   // 페이지네이션 UI
   let paginationHtml = '';
   if (totalPages > 1) {
-    paginationHtml = '<div class="pagination">';
+    paginationHtml = '<div class="pagination" style="display:flex; align-items:center; gap:8px;">';
     if (currentPage > 1) {
       paginationHtml += '<button class="btn-small pagination-btn" onclick="goToPage(' + (currentPage - 1) + ')">◀ 이전</button>';
     }
@@ -733,6 +757,11 @@ function applyFilters() {
 function goToPage(page) {
   document.getElementById('current-page').textContent = page;
   applyFilters();
+}
+
+function goToWorkerPage(page) {
+  document.getElementById('worker-current-page').textContent = page;
+  loadWorkerReports();
 }
 // ========== 대시보드 요약 ==========
 async function loadDashboard() {
