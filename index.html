@@ -454,7 +454,7 @@ let currentRole = null;
 let workplaces = [];
 
 // ========== 역할 선택 ==========
-function selectRole(role) {
+async function selectRole(role) {
   currentRole = role;
   document.getElementById('login-view').classList.add('hidden');
   
