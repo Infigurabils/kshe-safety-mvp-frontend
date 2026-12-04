@@ -685,6 +685,21 @@ function openReviewModal(reportId) {
         if (submitBtn) submitBtn.disabled = true;
       }
       
+      // 완료 상태 처리 (이미 완료됐으면 버튼들 숨김)
+      if (r.status === '완료') {
+        // submit 버튼 비활성화 (확정 및 저장 버튼 안 뜨게)
+        const submitBtn = document.querySelector('#review-form button[type=submit]');
+        if (submitBtn) submitBtn.disabled = true;
+        // 조치 완료 패널은 이미 완료됐으니 숨김
+        document.getElementById('modal-action-complete').classList.add('hidden');
+        // readonly 처리
+        const fields = ['modal-risk-level', 'modal-measures', 'modal-assign', 'modal-due'];
+        fields.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.disabled = true;
+        });
+      }
+      
       // AI 분석 결과 표시
       // 기존 조치 내용 표시 (확정/완료 신고된 경우)
       if (r.status === '확정' || r.status === '완료') {
