@@ -1057,7 +1057,7 @@ document.getElementById('review-form').addEventListener('submit', async (e) => {
     return;
   }
   // 의미 없는 반복 패턴 차단 (같은 문자 3회 이상 반복, 또는 짧은 패턴 반복)
-  if (new RegExp("^(.)\1{2,}$").test(measures) || /^123123+/.test(measures) || /^aaa+/.test(measures) || /^bbb+/.test(measures)) {
+  if (new RegExp("^(.)\\1{2,}$").test(measures) || /^123123+/.test(measures) || /^aaa+/.test(measures) || /^bbb+/.test(measures)) {
     alert('감소대책 내용이 너무 단순합니다. 구체적인 조치 내용을 적어주세요.\n\n예시:\n- 양수조작 장치 정상 작동 여부 점검 및 고장 부품 수리·교체\n- 파손된 덮개 즉시 보수 또는 교체, 보수 완료 전까지 접근 제한');
     return;
   }
