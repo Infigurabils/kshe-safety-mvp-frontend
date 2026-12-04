@@ -809,7 +809,7 @@ document.getElementById('btn-complete-action').addEventListener('click', async (
     // 모달 닫기
     setTimeout(() => {
       closeReviewModal();
-      await loadFilteredReports();
+      loadFilteredReports();
     }, 1200);
   } catch (e) {
     msg.style.display = 'block';
