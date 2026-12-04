@@ -77,6 +77,12 @@
     border-top: 1px solid rgba(255,255,255,0.2);
   }
   
+  .filter-search { width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 0.85rem; margin-top: 8px; }
+  .filter-select { padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 0.85rem; margin-top: 8px; }
+  
+  .filter-row { display: flex; gap: 8px; align-items: flex-end; }
+  .filter-row label { margin-bottom: 0; white-space: nowrap; }
+  
   /* === 버튼 === */
   button {
     display: block;
@@ -375,24 +381,28 @@
       </div>
     </div>
     
-    <div class="card">
-      <div class="card-title">📋 검토가 필요한 신고 (아직 검토 전)</div>
-      <div id="manager-reviews">
-        <p style="color:#999; font-size:0.85rem;">검토할 신고가 없습니다.</p>
+    <!-- 필터 바 -->
+    <div class="card filter-bar">
+      <div class="filter-row">
+        <label for="filter-status" style="margin-bottom:0; font-size:0.85rem;">상태 필터</label>
+        <select id="filter-status" class="filter-select" onchange="applyFilters()">
+          <option value="all">전체</option>
+          <option value="신고됨">신고됨</option>
+          <option value="검토중">검토중</option>
+          <option value="확인필요">확인필요</option>
+          <option value="확정">확정</option>
+          <option value="완료">완료</option>
+        </select>
+        <input type="text" id="filter-search" class="filter-search" placeholder="내용 검색..." oninput="applyFilters()">
+        <button class="btn-secondary btn-small" onclick="applyFilters()" style="margin-top:22px; padding:8px 16px;">필터 적용</button>
       </div>
     </div>
     
-    <div class="card" style="border-left: 4px solid #9b59b6;">
-      <div class="card-title">⏳ 조치 대기 (확정됐으나 조치 미완료)</div>
-      <div id="manager-pending">
-        <p style="color:#999; font-size:0.85rem;">조치 대기 항목이 없습니다.</p>
-      </div>
-    </div>
-    
+    <!-- 통합 신고 목록 -->
     <div class="card">
-      <div class="card-title">✅ 조치 완료된 신고</div>
-      <div id="manager-done">
-        <p style="color:#999; font-size:0.85rem;">완료된 신고가 없습니다.</p>
+      <div class="card-title">📋 신고 목록 <span id="list-count" style="font-weight:400; font-size:0.85rem; color:#999;"></span></div>
+      <div id="manager-reports-list">
+        <p style="color:#999; font-size:0.85rem;">신고 내역이 없습니다.</p>
       </div>
     </div>
     
@@ -465,7 +475,7 @@ async function selectRole(role) {
     document.getElementById('manager-view').classList.remove('hidden');
     document.getElementById('manager-name-display').textContent = '안전관리자 (겸직)';
     await loadDashboard();
-    loadManagerReviews();
+    await loadFilteredReports();
   }
 }
 
@@ -553,18 +563,69 @@ document.getElementById('report-form').addEventListener('submit', async (e) => {
 });
 
 // ========== 관리자 ==========
-async function loadManagerReviews() {
+// ========== 신고 목록 로딩 (필터 적용) ==========
+let allReports = [];
+
+async function loadFilteredReports() {
   try {
     const reports = await apiFetch('/api/reports?workplace_id=1');
-    // 검토가 필요한 신고 = 아직 검토 전 (신고됨 + 검토중)
-    const undecided = reports.filter(r => ['신고됨', '검토중'].includes(r.status));
-    // 조치 대기 = 확정됐으나 조치 미완료
-    const pending = reports.filter(r => r.status === '확정');
-    const done = reports.filter(r => r.status === '완료');
+    allReports = reports;
+    applyFilters();
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+function applyFilters() {
+  const statusFilter = document.getElementById('filter-status').value;
+  const searchKeyword = document.getElementById('filter-search').value.toLowerCase().trim();
+  
+  let filtered = [...allReports];
+  
+  // 상태 필터
+  if (statusFilter !== 'all') {
+    filtered = filtered.filter(r => r.status === statusFilter);
+  }
+  
+  // 검색 필터
+  if (searchKeyword) {
+    filtered = filtered.filter(r => r.content.toLowerCase().includes(searchKeyword));
+  }
+  
+  // 정렬: 최신순
+  filtered.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+  
+  const container = document.getElementById('manager-reports-list');
+  const countEl = document.getElementById('list-count');
+  
+  if (!filtered.length) {
+    container.innerHTML = '<p style="color:#999; font-size:0.85rem;">해당 신고의 목록이 없습니다.</p>';
+    countEl.textContent = '';
+    return;
+  }
+  
+  countEl.textContent = `(${filtered.length}건)`;
+  
+  container.innerHTML = filtered.map(r => {
+    let badgeClass = 'badge-reported';
+    if (r.status === '검토중') badgeClass = 'badge-review';
+    else if (r.status === '확인필요') badgeClass = 'badge-confirm';
+    else if (r.status === '확정') badgeClass = 'badge-decided';
+    else if (r.status === '완료') badgeClass = 'badge-done';
     
-    const revContainer = document.getElementById('manager-reviews');
-    const pendingContainer = document.getElementById('manager-pending');
-    const doneContainer = document.getElementById('manager-done');
+    return `
+      <div class="report-item" onclick="openReviewModal(${r.id})">
+        <div class="head">
+          <span class="badge ${badgeClass}">${r.status}</span>
+          <span class="meta">${new Date(r.created_at).toLocaleString('ko')}</span>
+        </div>
+        <div class="content">${escapeHtml(r.content)}</div>
+        <div class="meta">기계: ${r.machine_type || '미지정'}</div>
+      </div>
+    `;
+  }).join('');
+}
+
     
     // 검토가 필요한 신고
     if (!undecided.length) {
@@ -778,7 +839,7 @@ document.getElementById('review-form').addEventListener('submit', async (e) => {
     
     closeReviewModal();
     alert('검토 및 확정 완료!');
-    loadManagerReviews();
+    await loadFilteredReports();
   } catch (e) {
     alert('저장 실패: ' + e.message);
   } finally {
@@ -808,7 +869,7 @@ document.getElementById('btn-complete-action').addEventListener('click', async (
     // 모달 닫기
     setTimeout(() => {
       closeReviewModal();
-      loadManagerReviews();
+      await loadFilteredReports();
     }, 1200);
   } catch (e) {
     msg.style.display = 'block';
