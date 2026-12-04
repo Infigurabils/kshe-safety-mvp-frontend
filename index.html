@@ -759,7 +759,7 @@ function openReviewModal(reportId) {
               <div class="risk-item">
                 <div class="item-title">
                   ${i+1}. ${escapeHtml(item.item || '항목')}
-                  ${needsConfirm ? '<span class="confirm-needed">확인 필요</span>' : ''}
+                  ${needsConfirm ? '<span class="confirm-needed">AI 초안 (근거 불충분)</span>' : ''}
                 </div>
                 <div class="item-detail">
                   <strong>현재 상태:</strong> ${escapeHtml(item.current_state || '')}
