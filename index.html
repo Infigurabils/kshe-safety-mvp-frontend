@@ -77,6 +77,56 @@
     border-top: 1px solid rgba(255,255,255,0.2);
   }
   
+  /* === 상태별 빠른 필터 === */
+  .status-filter-buttons {
+    background: white;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  .status-buttons-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .status-quick-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border: 2px solid #ddd;
+    border-radius: 20px;
+    background: white;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all 0.15s;
+    touch-action: manipulation;
+  }
+  .status-quick-btn:active { transform: scale(0.97); }
+  .status-quick-btn.active {
+    border-color: #1a5276;
+    background: #eaf2f8;
+    font-weight: 600;
+  }
+  .status-quick-btn[data-status="신고됨"].active { border-color: #f39c12; background: #fef5e7; color: #e67e22; }
+  .status-quick-btn[data-status="검토중"].active { border-color: #3498db; background: #eaf2f8; color: #2980b9; }
+  .status-quick-btn[data-status="확인필요"].active { border-color: #e74c3c; background: #fdedec; color: #c0392b; }
+  .status-quick-btn[data-status="확정"].active { border-color: #9b59b6; background: #f4ecf7; color: #8e44ad; }
+  .status-quick-btn[data-status="완료"].active { border-color: #27ae60; background: #e8f8f0; color: #229954; }
+  .status-count {
+    display: inline-block;
+    min-width: 22px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+  .status-label {
+    color: #555;
+  }
+
+
   .filter-search { width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 0.85rem; margin-top: 8px; }
   .filter-select { padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 0.85rem; margin-top: 8px; }
   
@@ -381,6 +431,36 @@
       </div>
     </div>
     
+    <!-- 상태별 빠른 필터 -->
+    <div class="card status-filter-buttons">
+      <div class="status-buttons-row">
+        <button class="status-quick-btn active" data-status="all" onclick="quickFilter('all')">
+          <span class="status-count" id="status-count-all">-</span>
+          <span class="status-label">전체</span>
+        </button>
+        <button class="status-quick-btn" data-status="신고됨" onclick="quickFilter('신고됨')">
+          <span class="status-count" id="status-count-신고됨">-</span>
+          <span class="status-label">신고됨</span>
+        </button>
+        <button class="status-quick-btn" data-status="검토중" onclick="quickFilter('검토중')">
+          <span class="status-count" id="status-count-검토중">-</span>
+          <span class="status-label">검토중</span>
+        </button>
+        <button class="status-quick-btn" data-status="확인필요" onclick="quickFilter('확인필요')">
+          <span class="status-count" id="status-count-확인필요">-</span>
+          <span class="status-label">확인필요</span>
+        </button>
+        <button class="status-quick-btn" data-status="확정" onclick="quickFilter('확정')">
+          <span class="status-count" id="status-count-확정">-</span>
+          <span class="status-label">확정</span>
+        </button>
+        <button class="status-quick-btn" data-status="완료" onclick="quickFilter('완료')">
+          <span class="status-count" id="status-count-완료">-</span>
+          <span class="status-label">완료</span>
+        </button>
+      </div>
+    </div>
+    
     <!-- 필터 바 -->
     <div class="card filter-bar">
       <div class="filter-row">
@@ -582,6 +662,47 @@ async function loadFilteredReports() {
   }
 }
 
+// ========== 상태별 빠른 필터 ==========
+function quickFilter(status) {
+  document.getElementById('filter-status').value = status;
+  applyFilters();
+  
+  // 버튼 active 상태 업데이트
+  document.querySelectorAll('.status-quick-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.status === status);
+  });
+}
+
+function updateStatusCounts(data) {
+  if (!data) return;
+  
+  // 전체 건수
+  document.getElementById('status-count-all').textContent = data.total_reports || 0;
+  
+  // 상태별 건수 (대시보드 데이터에서)
+  const counts = {
+    '신고됨': data.undecided_count || 0,
+    '검토중': 0,  // 별도 계산 필요 - 실제 데이터에서
+    '확인필요': 0,
+    '확정': 0,
+    '완료': data.completed_count || 0,
+  };
+  
+  // 실제 신고 데이터에서 상태별 카운트 계산
+  // (대시보드 API엔 상세 상태별 카운트 없음 - 전체/미조치/완료만)
+  // 추후 보완 아니면 프론트에서 계산
+  if (data.recent_reports) {
+    data.recent_reports.forEach(r => {
+      if (counts[r.status] !== undefined) counts[r.status]++;
+    });
+  }
+  
+  // 더 정확한 카운트 위해 전체 목록 필요 - applyFilters에서 업데이트
+  // 여기서는 임시로 대시보드 데이터 기반
+  const statusKeys = ['신고됨', '검토중', '확인필요', '확정', '완료'];
+  // 실제 전체 목록 기반으로 업데이트하려면 loadFilteredReports에서 호출 필요
+}
+
 function applyFilters() {
   const statusFilter = document.getElementById('filter-status').value;
   const searchKeyword = document.getElementById('filter-search').value.toLowerCase().trim();
@@ -622,6 +743,9 @@ function applyFilters() {
   
   countEl.textContent = `(${filtered.length}건)`;
   
+  // 상태별 카운트 업데이트
+  updateStatusCountsFromList(filtered);
+  
   container.innerHTML = filtered.map(r => {
     let badgeClass = 'badge-reported';
     if (r.status === '검토중') badgeClass = 'badge-review';
@@ -641,6 +765,22 @@ function applyFilters() {
     `;
   }).join('');
 }
+// ========== 상태별 카운트 업데이트 (전체 목록 기반) ==========
+function updateStatusCountsFromList(filtered) {
+  const total = filtered.length;
+  document.getElementById('status-count-all').textContent = total;
+  
+  const counts = { '신고됨': 0, '검토중': 0, '확인필요': 0, '확정': 0, '완료': 0 };
+  filtered.forEach(r => {
+    if (counts[r.status] !== undefined) counts[r.status]++;
+  });
+  
+  for (const [status, count] of Object.entries(counts)) {
+    const el = document.getElementById('status-count-' + status);
+    if (el) el.textContent = count;
+  }
+}
+
 // ========== 대시보드 요약 ==========
 async function loadDashboard() {
   try {
@@ -653,6 +793,9 @@ async function loadDashboard() {
     document.getElementById('stat-week-new').textContent = data.week_stats.new_this_week;
     document.getElementById('stat-week-decided').textContent = data.week_stats.decided_this_week;
     document.getElementById('stat-week-completed').textContent = data.week_stats.completed_this_week;
+    
+    // 상태별 빠른 필터 버튼 카운트 업데이트
+    updateStatusCounts(data);
   } catch (e) {
     console.error('대시보드 로딩 실패:', e);
   }
