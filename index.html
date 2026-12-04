@@ -178,11 +178,8 @@
     font-size: 0.75rem;
     font-weight: 500;
   }
-  .badge-reported { background: #f39c12; color: white; }
-  .badge-review { background: #3498db; color: white; }
-  .badge-decided { background: #9b59b6; color: white; }
+  .badge-pending { background: #f39c12; color: white; }
   .badge-done { background: #27ae60; color: white; }
-  .badge-confirm { background: #e74c3c; color: white; }
   
   /* === 리스트 === */
   .report-item {
@@ -311,40 +308,7 @@
     body { padding: 24px; }
   }
   
-  /* 섹션 탭 네비게이션 */
-  .section-tabs {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 16px;
-    background: #f0f0f0;
-    padding: 8px;
-    border-radius: 10px;
-  }
-  .section-tab {
-    padding: 10px 16px;
-    border: none;
-    background: transparent;
-    border-radius: 8px;
-    font-size: 0.9rem;
-    font-weight: 500;
-    cursor: pointer;
-    color: #555;
-    transition: all 0.15s;
-  }
-  .section-tab:hover { background: #e0e0e0; }
-  .section-tab.active {
-    background: white;
-    color: #1a5276;
-    font-weight: 600;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-  }
-  .section-content {
-    display: none;
-  }
-  .section-content.active {
-    display: block;
-  }
-  .tbm-script-card { background: #fff3e0; border: 2px solid #ff9800; }
+.tbm-script-card { background: #fff3e0; border: 2px solid #ff9800; }
   .tbm-script-content {
     background: white;
     padding: 16px;
@@ -443,57 +407,53 @@
       <span class="name" id="manager-name-display">안전관리자 (겸직)</span>
     </div>
     
-    <!-- 섹션 탭 네비게이션 -->
-    <div class="section-tabs">
-      <button class="section-tab active" data-section="dashboard" onclick="switchSection('dashboard')">📊 대시보드</button>
-      <button class="section-tab" data-section="reports" onclick="switchSection('reports')">📋 신고 목록</button>
-      <button class="section-tab" data-section="tbm" onclick="switchSection('tbm')">🎙️ TBM 대본</button>
-    </div>
-    
-    <!-- 섹션 컨테이너 -->
-    <div id="section-dashboard" class="section-content active">
-    <!-- 대시보드 요약 -->
+    <!-- ===== 대시보드 요약 ===== -->
     <div class="card dashboard-summary">
-      <div class="card-title">📊 대시보드 요약</div>
+      <div class="card-title">📊 대시보드</div>
       <div class="dashboard-grid">
-        <div class="stat-card" onclick="quickFilter('all')" style="cursor:pointer;">
+        <div class="stat-card" style="cursor:default;">
           <div class="stat-number" id="stat-total">-</div>
-          <div class="stat-label">전체 신고</div>
+          <div class="stat-label">전체</div>
         </div>
-        <div class="stat-card warn" onclick="quickFilter('신고됨')" style="cursor:pointer;">
-          <div class="stat-number" id="stat-신고됨">-</div>
-          <div class="stat-label">신고됨</div>
+        <div class="stat-card warn" style="cursor:default;">
+          <div class="stat-number" id="stat-pending">-</div>
+          <div class="stat-label">처리 대기</div>
         </div>
-        <div class="stat-card warn" onclick="quickFilter('검토중')" style="cursor:pointer;">
-          <div class="stat-number" id="stat-검토중">-</div>
-          <div class="stat-label">검토중</div>
-        </div>
-        <div class="stat-card warn" onclick="quickFilter('확인필요')" style="cursor:pointer;">
-          <div class="stat-number" id="stat-확인필요">-</div>
-          <div class="stat-label">확인필요</div>
-        </div>
-        <div class="stat-card pending" onclick="quickFilter('확정')" style="cursor:pointer;">
-          <div class="stat-number" id="stat-확정">-</div>
-          <div class="stat-label">확정 (조치 대기)</div>
-        </div>
-        <div class="stat-card done" onclick="quickFilter('완료')" style="cursor:pointer;">
-          <div class="stat-number" id="stat-완료">-</div>
-          <div class="stat-label">조치 완료</div>
+        <div class="stat-card done" style="cursor:default;">
+          <div class="stat-number" id="stat-done">-</div>
+          <div class="stat-label">완료</div>
         </div>
       </div>
       <div class="week-stats-row">
         <span>이번 주 신규: <strong id="stat-week-new">-</strong>건</span>
-        <span>이번 주 확정: <strong id="stat-week-decided">-</strong>건</span>
         <span>이번 주 완료: <strong id="stat-week-completed">-</strong>건</span>
       </div>
     </div>
     
-
-    </div>  <!-- section-dashboard 끝 -->
+    <!-- ===== TBM 대본 ===== -->
+    <div class="card tbm-script-card">
+      <div class="card-title">🎙️ 오늘 TBM 대본</div>
+      <div id="tbm-script-content">
+        <p style="color:#999; font-size:0.85rem;">TBM 대본을 불러오는 중...</p>
+      </div>
+      <div style="margin-top:16px; display:flex; gap:8px;">
+        <button class="btn-primary" id="btn-generate-tbm" style="flex:1;">🔄 대본 새로 생성</button>
+      </div>
+      <div style="margin-top:12px; padding:12px; background:#f0f7ff; border-radius:8px; font-size:0.85rem;">
+        <strong>📌 사용 방법:</strong>
+        사업주가 "TBM 시작" 버튼을 누르면 대본이 화면에 표시되고, 근로자들이 들을 수 있습니다.
+        <br><em>(현재 MVP에서는 대본 텍스트만 제공됩니다. 음성 재생은 추후 구현.)</em>
+      </div>
+    </div>
     
-    <div id="section-reports" class="section-content">
-    <!-- 필터 바 -->
-    <div class="card filter-bar">
+    <!-- ===== 신고 목록 ===== -->
+    <div class="card">
+      <div class="card-title">📋 신고 목록 <span style="float:right; font-size:0.75rem; color:#999;"><span id="current-page">1</span> / <span id="total-pages">1</span> 페이지</span></div>
+      <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+        <button class="status-quick-btn active" onclick="quickFilter('pending')" style="font-size:0.8rem; padding:6px 10px;">📋 처리 대기 (<span id="pending-count">-</span>)</button>
+        <button class="status-quick-btn" onclick="quickFilter('done')" style="font-size:0.8rem; padding:6px 10px;">✅ 완료 (<span id="done-count">-</span>)</button>
+        <button class="status-quick-btn" onclick="quickFilter('all')" style="font-size:0.8rem; padding:6px 10px;">🔍 전체 보기</button>
+      </div>
       <div class="filter-search-row">
         <input type="text" id="filter-search" class="filter-search" placeholder="🔍 내용 검색..." oninput="applyFilters()">
       </div>
@@ -505,34 +465,8 @@
           <option value="status">상태별</option>
         </select>
       </div>
-    </div>
-    
-
-    <!-- 통합 신고 목록 -->
-    <div class="card">
-      <div class="card-title">📋 신고 목록 <span id="list-count" style="font-weight:400; font-size:0.85rem; color:#999;"></span>
-        <span style="float:right; font-size:0.75rem; color:#999;"><span id="current-page">1</span> / <span id="total-pages">1</span> 페이지</span>
-      </div>
       <div id="manager-reports-list">
         <p style="color:#999; font-size:0.85rem;">신고 내역이 없습니다.</p>
-      </div>
-    </div>
-    </div>  <!-- section-reports 끝 -->
-    
-    <div id="section-tbm" class="section-content">
-      <div class="card tbm-script-card">
-        <div class="card-title">🎙️ 오늘 TBM 대본</div>
-        <div id="tbm-script-content">
-          <p style="color:#999; font-size:0.85rem;">TBM 대본을 불러오는 중...</p>
-        </div>
-        <div style="margin-top:16px; display:flex; gap:8px;">
-          <button class="btn-primary" id="btn-generate-tbm" style="flex:1;">🔄 대본 새로 생성</button>
-        </div>
-        <div style="margin-top:12px; padding:12px; background:#f0f7ff; border-radius:8px; font-size:0.85rem;">
-          <strong>📌 사용 방법:</strong>
-          사업주가 "TBM 시작" 버튼을 누르면 대본이 화면에 표시되고, 근로자들이 들을 수 있습니다.
-          <br><em>(현재 MVP에서는 대본 텍스트만 제공됩니다. 음성 재생은 추후 구현.)</em>
-        </div>
       </div>
     </div>
     
@@ -540,7 +474,6 @@
       <button class="btn-secondary" onclick="switchRole()">← 역할 바꾸기</button>
     </div>
   </div>
-
 
 <!-- ====== 검토 모달 ====== -->
 <div class="modal-overlay" id="review-modal" onclick="if(event.target === this) closeReviewModal()">
@@ -663,7 +596,7 @@ async function loadWorkerReports() {
     container.innerHTML = paginated.map(r => `
       <div class="report-item">
         <div class="head">
-          <span class="badge badge-${r.status === '완료' ? 'done' : r.status === '확정' ? 'decided' : r.status === '검토중' ? 'review' : 'reported'}">${r.status}</span>
+          <span class="badge badge-${r.status === '완료' ? 'done' : 'pending'}">${r.status}</span>
           <span class="meta">${new Date(r.created_at).toLocaleString('ko')}</span>
         </div>
         <div class="content">${escapeHtml(r.content)}</div>
@@ -735,6 +668,13 @@ function quickFilter(status) {
   currentStatusFilter = status;
   document.getElementById('current-page').textContent = 1;
   applyFilters();
+  // 필터 버튼 활성 상태 업데이트
+  document.querySelectorAll('.status-quick-btn').forEach(btn => {
+    btn.classList.remove('active');
+    if (btn.onclick.toString().includes(`quickFilter('${status}')`)) {
+      btn.classList.add('active');
+    }
+  });
 }
 
 function applyFilters() {
@@ -744,8 +684,10 @@ function applyFilters() {
   let filtered = [...allReports];
   
   // 상태 필터
-  if (statusFilter !== 'all') {
-    filtered = filtered.filter(r => r.status === statusFilter);
+  if (statusFilter === 'pending') {
+    filtered = filtered.filter(r => r.status !== '완료');
+  } else if (statusFilter === 'done') {
+    filtered = filtered.filter(r => r.status === '완료');
   }
   
   // 검색 필터
@@ -804,16 +746,13 @@ function applyFilters() {
   }
   
   container.innerHTML = paginated.map(r => {
-    let badgeClass = 'badge-reported';
-    if (r.status === '검토중') badgeClass = 'badge-review';
-    else if (r.status === '확인필요') badgeClass = 'badge-confirm';
-    else if (r.status === '확정') badgeClass = 'badge-decided';
-    else if (r.status === '완료') badgeClass = 'badge-done';
+    let badgeClass = 'badge-pending';
+    if (r.status === '완료') badgeClass = 'badge-done';
     
     return `
       <div class="report-item" onclick="openReviewModal(${r.id})">
         <div class="head">
-          <span class="badge ${badgeClass}">${r.status}</span>
+          <span class="badge ${badgeClass}">${r.status === '완료' ? '완료' : '처리 대기'}</span>
           <span class="meta">${new Date(r.created_at).toLocaleString('ko')}</span>
         </div>
         <div class="content">${escapeHtml(r.content)}</div>
@@ -891,11 +830,10 @@ async function loadDashboard() {
     });
     
     document.getElementById('stat-total').textContent = reports.length;
-    document.getElementById('stat-신고됨').textContent = counts['신고됨'];
-    document.getElementById('stat-검토중').textContent = counts['검토중'];
-    document.getElementById('stat-확인필요').textContent = counts['확인필요'];
-    document.getElementById('stat-확정').textContent = counts['확정'];
-    document.getElementById('stat-완료').textContent = counts['완료'];
+    document.getElementById('stat-pending').textContent = counts['신고됨'] + counts['검토중'] + counts['확인필요'] + counts['확정'];
+    document.getElementById('stat-done').textContent = counts['완료'];
+    document.getElementById('pending-count').textContent = counts['신고됨'] + counts['검토중'] + counts['확인필요'] + counts['확정'];
+    document.getElementById('done-count').textContent = counts['완료'];
     
     // 이번주 통계 가져오기
     const dashboard = await apiFetch('/api/dashboard');
