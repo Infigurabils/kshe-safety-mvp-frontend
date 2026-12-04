@@ -869,7 +869,7 @@ async function loadTBMScript() {
     const result = await apiFetch('/api/tbm/script');
     if (result.script) {
       contentEl.innerHTML = result.script.replace(/
-/g, '<br>');
+/g, <br>) '<br>');
     } else {
       contentEl.innerHTML = '<p style="color:#999;">대본을 생성할 수 없습니다.</p>';
     }
