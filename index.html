@@ -128,7 +128,7 @@
 
 
   .filter-search { width: 100%; padding: 14px 18px; border: 1px solid #ddd; border-radius: 8px; font-size: 1.05rem; margin-bottom: 8px; box-sizing: border-box; }
-  .filter-select { padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.85rem; }
+  .filter-select { padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.85rem; min-width: 90px; }
   .filter-search-row { }
   .filter-sort-row { display: flex; align-items: center; }
   
@@ -633,13 +633,15 @@ async function loadFilteredReports() {
 }
 
 // ========== 상태별 빠른 필터 (대시보드 클릭용) ==========
+let currentStatusFilter = 'all';
+
 function quickFilter(status) {
-  document.getElementById('filter-status').value = status;
+  currentStatusFilter = status;
   applyFilters();
 }
 
 function applyFilters() {
-  const statusFilter = document.getElementById('filter-status').value;
+  const statusFilter = currentStatusFilter;
   const searchKeyword = document.getElementById('filter-search').value.toLowerCase().trim();
   
   let filtered = [...allReports];
