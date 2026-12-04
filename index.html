@@ -625,66 +625,6 @@ function applyFilters() {
     `;
   }).join('');
 }
-
-    
-    // 검토가 필요한 신고
-    if (!undecided.length) {
-      revContainer.innerHTML = '<p style="color:#999; font-size:0.85rem;">검토할 신고가 없습니다.</p>';
-    } else {
-      revContainer.innerHTML = undecided.map(r => {
-        let statusBadge = 'badge-reported';
-        if (r.status === '검토중') statusBadge = 'badge-review';
-        
-        return `
-          <div class="report-item" onclick="openReviewModal(${r.id})">
-            <div class="head">
-              <span class="badge ${statusBadge}">${r.status}</span>
-              <span class="meta">${new Date(r.created_at).toLocaleString('ko')}</span>
-            </div>
-            <div class="content">${escapeHtml(r.content)}</div>
-            <div class="meta">기계: ${r.machine_type || '미지정'}</div>
-          </div>
-        `;
-      }).join('');
-    }
-    
-    // 조치 대기 (확정됐으나 조치 미완료) — 클릭 시 읽기 전용 모달
-    if (!pending.length) {
-      pendingContainer.innerHTML = '<p style="color:#999; font-size:0.85rem;">조치 대기 항목이 없습니다.</p>';
-    } else {
-      pendingContainer.innerHTML = pending.map(r => {
-        return `
-          <div class="report-item" onclick="openReviewModal(${r.id})">
-            <div class="head">
-              <span class="badge badge-decided">확정</span>
-              <span class="meta">${new Date(r.created_at).toLocaleString('ko')}</span>
-            </div>
-            <div class="content">${escapeHtml(r.content)}</div>
-            <div class="meta">기계: ${r.machine_type || '미지정'}</div>
-          </div>
-        `;
-      }).join('');
-    }
-    
-    // 조치 완료된 신고
-    if (!done.length) {
-      doneContainer.innerHTML = '<p style="color:#999; font-size:0.85rem;">완료된 신고가 없습니다.</p>';
-    } else {
-      doneContainer.innerHTML = done.map(r => `
-        <div class="report-item">
-          <div class="head">
-            <span class="badge badge-done">완료</span>
-            <span class="meta">${new Date(r.created_at).toLocaleString('ko')}</span>
-          </div>
-          <div class="content">${escapeHtml(r.content)}</div>
-        </div>
-      `).join('');
-    }
-  } catch (e) {
-    console.error(e);
-  }
-}
-
 // ========== 대시보드 요약 ==========
 async function loadDashboard() {
   try {
