@@ -399,7 +399,14 @@
     
     <!-- 통합 신고 목록 -->
     <div class="card">
-      <div class="card-title">📋 신고 목록 <span id="list-count" style="font-weight:400; font-size:0.85rem; color:#999;"></span></div>
+      <div class="card-title">
+        📋 신고 목록 <span id="list-count" style="font-weight:400; font-size:0.85rem; color:#999;"></span>
+        <select id="sort-select" class="sort-select" style="margin-left:8px; padding:4px 8px; border:1px solid #ddd; border-radius:6px; font-size:0.8rem; background:white;" onchange="applyFilters()">
+          <option value="newest">최신순</option>
+          <option value="oldest">오래된순</option>
+          <option value="status">상태별</option>
+        </select>
+      </div>
       <div id="manager-reports-list">
         <p style="color:#999; font-size:0.85rem;">신고 내역이 없습니다.</p>
       </div>
@@ -591,8 +598,18 @@ function applyFilters() {
     filtered = filtered.filter(r => r.content.toLowerCase().includes(searchKeyword));
   }
   
-  // 정렬: 최신순
-  filtered.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+  // 정렬
+  const sortValue = document.getElementById('sort-select').value;
+  if (sortValue === 'newest') {
+    filtered.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+  } else if (sortValue === 'oldest') {
+    filtered.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+  } else if (sortValue === 'status') {
+    const statusOrder = ['신고됨', '검토중', '확인필요', '확정', '완료'];
+    filtered.sort((a, b) => statusOrder.indexOf(a.status) - statusOrder.indexOf(b.status));
+  } else {
+    filtered.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+  }
   
   const container = document.getElementById('manager-reports-list');
   const countEl = document.getElementById('list-count');
@@ -742,7 +759,7 @@ function openReviewModal(reportId) {
               <div class="risk-item">
                 <div class="item-title">
                   ${i+1}. ${escapeHtml(item.item || '항목')}
-                  <span class="confirm-needed">확인 필요 (AI 초안)</span>
+                  ${needsConfirm ? '<span class="confirm-needed">확인 필요</span>' : ''}
                 </div>
                 <div class="item-detail">
                   <strong>현재 상태:</strong> ${escapeHtml(item.current_state || '')}
