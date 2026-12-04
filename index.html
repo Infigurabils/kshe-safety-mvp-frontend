@@ -33,6 +33,50 @@
   header + .card { border-top-left-radius: 0; border-top-right-radius: 0; }
   .card-title { font-size: 1rem; font-weight: 600; margin-bottom: 12px; color: #1a5276; }
   
+  /* === 대시보드 요약 === */
+  .dashboard-summary {
+    background: linear-gradient(135deg, #1a5276 0%, #2980b9 100%);
+    color: white;
+    padding: 20px;
+  }
+  .dashboard-summary .card-title { color: white; margin-bottom: 16px; }
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .stat-card {
+    background: rgba(255,255,255,0.15);
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+    backdrop-filter: blur(4px);
+  }
+  .stat-number {
+    font-size: 1.8rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .stat-label {
+    font-size: 0.75rem;
+    opacity: 0.85;
+    margin-top: 4px;
+  }
+  .stat-card.warn { background: rgba(243,156,18,0.25); }
+  .stat-card.pending { background: rgba(155,89,182,0.25); }
+  .stat-card.done { background: rgba(39,174,96,0.25); }
+  .stat-card.tbm { background: rgba(52,152,219,0.25); }
+  .stat-card.week { background: rgba(231,76,60,0.2); }
+  .week-stats-row {
+    display: flex;
+    justify-content: space-around;
+    font-size: 0.8rem;
+    opacity: 0.9;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255,255,255,0.2);
+  }
+  
   /* === 버튼 === */
   button {
     display: block;
@@ -296,6 +340,41 @@
       <span class="name" id="manager-name-display">안전관리자 (겸직)</span>
     </div>
     
+    <!-- 대시보드 요약 -->
+    <div class="card dashboard-summary">
+      <div class="card-title">📊 대시보드 요약</div>
+      <div class="dashboard-grid">
+        <div class="stat-card">
+          <div class="stat-number" id="stat-total">-</div>
+          <div class="stat-label">전체 신고</div>
+        </div>
+        <div class="stat-card warn">
+          <div class="stat-number" id="stat-undecided">-</div>
+          <div class="stat-label">미조치 (검토 필요)</div>
+        </div>
+        <div class="stat-card pending">
+          <div class="stat-number" id="stat-pending">-</div>
+          <div class="stat-label">조치 대기</div>
+        </div>
+        <div class="stat-card done">
+          <div class="stat-number" id="stat-completed">-</div>
+          <div class="stat-label">조치 완료</div>
+        </div>
+        <div class="stat-card tbm">
+          <div class="stat-number" id="stat-tbm">-</div>
+          <div class="stat-label">오늘 TBM 안건</div>
+        </div>
+        <div class="stat-card week">
+          <div class="stat-number" id="stat-week-new">-</div>
+          <div class="stat-label">이번 주 신규</div>
+        </div>
+      </div>
+      <div class="week-stats-row">
+        <span>이번 주 확정: <strong id="stat-week-decided">-</strong>건</span>
+        <span>이번 주 완료: <strong id="stat-week-completed">-</strong>건</span>
+      </div>
+    </div>
+    
     <div class="card">
       <div class="card-title">📋 검토가 필요한 신고 (아직 검토 전)</div>
       <div id="manager-reviews">
@@ -385,6 +464,7 @@ function selectRole(role) {
   } else {
     document.getElementById('manager-view').classList.remove('hidden');
     document.getElementById('manager-name-display').textContent = '안전관리자 (겸직)';
+    await loadDashboard();
     loadManagerReviews();
   }
 }
@@ -541,6 +621,23 @@ async function loadManagerReviews() {
     }
   } catch (e) {
     console.error(e);
+  }
+}
+
+// ========== 대시보드 요약 ==========
+async function loadDashboard() {
+  try {
+    const data = await apiFetch('/api/dashboard');
+    document.getElementById('stat-total').textContent = data.total_reports;
+    document.getElementById('stat-undecided').textContent = data.undecided_count;
+    document.getElementById('stat-pending').textContent = data.pending_count;
+    document.getElementById('stat-completed').textContent = data.completed_count;
+    document.getElementById('stat-tbm').textContent = data.today_tbm_count;
+    document.getElementById('stat-week-new').textContent = data.week_stats.new_this_week;
+    document.getElementById('stat-week-decided').textContent = data.week_stats.decided_this_week;
+    document.getElementById('stat-week-completed').textContent = data.week_stats.completed_this_week;
+  } catch (e) {
+    console.error('대시보드 로딩 실패:', e);
   }
 }
 
