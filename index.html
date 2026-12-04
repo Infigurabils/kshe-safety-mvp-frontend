@@ -127,7 +127,7 @@
   }
 
 
-  .filter-search { width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 0.85rem; margin-top: 8px; }
+  .filter-search { width: 100%; padding: 12px 16px; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; margin-top: 0; box-sizing: border-box; }
   .filter-select { padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 0.85rem; margin-top: 8px; }
   
   .filter-row { display: flex; gap: 8px; align-items: flex-end; }
@@ -440,7 +440,7 @@
     <!-- 필터 바 -->
     <div class="card filter-bar">
       <div class="filter-row">
-        <input type="text" id="filter-search" class="filter-search" placeholder="내용 검색..." oninput="applyFilters()" style="flex:1;">
+        <input type="text" id="filter-search" class="filter-search" placeholder="내용 검색..." oninput="applyFilters()" style="width:100%;">
         <select id="sort-select" class="filter-select" onchange="applyFilters()">
           <option value="newest">최신순</option>
           <option value="oldest">오래된순</option>
@@ -665,8 +665,13 @@ function applyFilters() {
   const container = document.getElementById('manager-reports-list');
   const countEl = document.getElementById('list-count');
   
+  if (!allReports.length) {
+    container.innerHTML = '<p style="color:#999; font-size:0.85rem;">신고 내역을 불러오는 중...</p>';
+    countEl.textContent = '';
+    return;
+  }
   if (!filtered.length) {
-    container.innerHTML = '<p style="color:#999; font-size:0.85rem;">해당 신고의 목록이 없습니다.</p>';
+    container.innerHTML = '<p style="color:#999; font-size:0.85rem;">검색 조건에 맞는 신고가 없습니다.</p>';
     countEl.textContent = '';
     return;
   }
