@@ -753,20 +753,15 @@ function applyFilters() {
   }
   
   const container = document.getElementById('manager-reports-list');
-  const countEl = document.getElementById('list-count');
   
   if (!allReports.length) {
     container.innerHTML = '<p style="color:#999; font-size:0.85rem;">신고 내역을 불러오는 중...</p>';
-    countEl.textContent = '';
     return;
   }
   if (!filtered.length) {
     container.innerHTML = '<p style="color:#999; font-size:0.85rem;">검색 조건에 맞는 신고가 없습니다.</p>';
-    countEl.textContent = '';
     return;
   }
-  
-  countEl.textContent = `(${filtered.length}건)`;
   
   // 페이징
   const currentPage = parseInt(document.getElementById('current-page').textContent || '1');
