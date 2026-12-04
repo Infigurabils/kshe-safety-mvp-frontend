@@ -310,6 +310,14 @@
   @media (min-width: 640px) {
     body { padding: 24px; }
   }
+  
+  /* TBM 카드 */
+  .tbm-card { background: #fff3e0; border: 2px solid #ff9800; }
+  .tbm-item { padding: 10px 14px; border-bottom: 1px solid #ffe0b2; }
+  .tbm-item:last-child { border-bottom: none; }
+  .tbm-date { font-size: 0.75rem; color: #e65100; margin-bottom: 4px; }
+  .tbm-content { font-size: 0.85rem; color: #333; line-height: 1.4; }
+  .tbm-report { font-size: 0.75rem; color: #999; margin-top: 6px; }
 </style>
 </head>
 <body>
@@ -426,10 +434,6 @@
           <div class="stat-number" id="stat-완료">-</div>
           <div class="stat-label">조치 완료</div>
         </div>
-        <div class="stat-card info" onclick="return false;" style="cursor:default;">
-          <div class="stat-number" id="stat-tbm">-</div>
-          <div class="stat-label">오늘 TBM 안건</div>
-        </div>
       </div>
       <div class="week-stats-row">
         <span>이번 주 신규: <strong id="stat-week-new">-</strong>건</span>
@@ -452,6 +456,12 @@
           <option value="status">상태별</option>
         </select>
       </div>
+    </div>
+    
+    <!-- 오늘 TBM 안건 -->
+    <div class="card tbm-card">
+      <div class="card-title">📋 오늘 TBM 안건 <span id="tbm-count" style="font-weight:400; font-size:0.85rem; color:#999;"></span></div>
+      <div id="tbm-list"></div>
     </div>
     
     <!-- 통합 신고 목록 -->
@@ -780,14 +790,57 @@ async function loadDashboard() {
     document.getElementById('stat-확정').textContent = counts['확정'];
     document.getElementById('stat-완료').textContent = counts['완료'];
     
-    // 대시보드 API에서 TBM, 이번주 통계 가져오기
+    // 이번주 통계 가져오기
     const dashboard = await apiFetch('/api/dashboard');
-    document.getElementById('stat-tbm').textContent = dashboard.today_tbm_count;
     document.getElementById('stat-week-new').textContent = dashboard.week_stats.new_this_week;
     document.getElementById('stat-week-decided').textContent = dashboard.week_stats.decided_this_week;
     document.getElementById('stat-week-completed').textContent = dashboard.week_stats.completed_this_week;
   } catch (e) {
     console.error('대시보드 로딩 실패:', e);
+  }
+}
+
+async function loadTBM() {
+  try {
+    const tbmList = await apiFetch('/api/tbm/today');
+    const container = document.getElementById('tbm-list');
+    const countEl = document.getElementById('tbm-count');
+    
+    if (!tbmList || tbmList.length === 0) {
+      countEl.textContent = '(0건)';
+      container.innerHTML = '<p style="color:#999; font-size:0.85rem; padding:12px;">오늘 예정된 TBM 안건이 없습니다.</p>';
+      return;
+    }
+    
+    countEl.textContent = '(' + tbmList.length + '건)';
+    
+    // 신고된 내용 가져오기 위한 ID 목록
+    const reportIds = tbmList.map(t => t.from_report_id);
+    let reportMap = {};
+    if (reportIds.length > 0) {
+      try {
+        const reports = await apiFetch('/api/reports?workplace_id=1');
+        reports.forEach(r => { reportMap[r.id] = r; });
+      } catch (e) {
+        console.warn('신고 데이터 로딩 실패:', e);
+      }
+    }
+    
+    let html = '';
+    tbmList.forEach(t => {
+      const report = reportMap[t.from_report_id];
+      html += '<div class="tbm-item">';
+      html += '<div class="tbm-date">' + new Date(t.date).toLocaleDateString('ko') + ' ' + new Date(t.date).toLocaleTimeString('ko', {hour:'2-digit', minute:'2-digit'}) + '</div>';
+      html += '<div class="tbm-content">' + escapeHtml(t.content) + '</div>';
+      if (report) {
+        html += '<div class="tbm-report">신고 #' + report.id + ' — ' + escapeHtml(report.content.substring(0, 50)) + (report.content.length > 50 ? '...' : '') + '</div>';
+      }
+      html += '</div>';
+    });
+    container.innerHTML = html;
+  } catch (e) {
+    console.error('TBM 로딩 실패:', e);
+    document.getElementById('tbm-list').innerHTML = '<p style="color:#f44336; font-size:0.85rem; padding:12px;">TBM 데이터를 불러오지 못했습니다.</p>';
   }
 }
 
@@ -1022,6 +1075,7 @@ function escapeHtml(str) {
     allReports = reports;
     applyFilters();  // 목록 즉시 렌더링
     await loadDashboard();
+    await loadTBM();
   } catch (e) {
     console.error('초기 데이터 로딩 실패:', e);
   }
