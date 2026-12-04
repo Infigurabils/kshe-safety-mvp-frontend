@@ -719,19 +719,6 @@ async function loadDashboard() {
     console.error('대시보드 로딩 실패:', e);
   }
 }
-    document.getElementById('stat-pending').textContent = data.pending_count;
-    document.getElementById('stat-completed').textContent = data.completed_count;
-    document.getElementById('stat-tbm').textContent = data.today_tbm_count;
-    document.getElementById('stat-week-new').textContent = data.week_stats.new_this_week;
-    document.getElementById('stat-week-decided').textContent = data.week_stats.decided_this_week;
-    document.getElementById('stat-week-completed').textContent = data.week_stats.completed_this_week;
-    
-    // 상태별 빠른 필터 버튼 카운트 업데이트
-    updateStatusCounts(data);
-  } catch (e) {
-    console.error('대시보드 로딩 실패:', e);
-  }
-}
 
 // ========== 검토 모달 ==========
 function openReviewModal(reportId) {
