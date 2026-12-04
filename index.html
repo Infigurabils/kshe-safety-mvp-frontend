@@ -310,6 +310,51 @@
   @media (min-width: 640px) {
     body { padding: 24px; }
   }
+  
+  /* 섹션 탭 네비게이션 */
+  .section-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    background: #f0f0f0;
+    padding: 8px;
+    border-radius: 10px;
+  }
+  .section-tab {
+    padding: 10px 16px;
+    border: none;
+    background: transparent;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    color: #555;
+    transition: all 0.15s;
+  }
+  .section-tab:hover { background: #e0e0e0; }
+  .section-tab.active {
+    background: white;
+    color: #1a5276;
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+  .section-content {
+    display: none;
+  }
+  .section-content.active {
+    display: block;
+  }
+  .tbm-script-card { background: #fff3e0; border: 2px solid #ff9800; }
+  .tbm-script-content {
+    background: white;
+    padding: 16px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    max-height: 400px;
+    overflow-y: auto;
+  }
 </style>
 </head>
 <body>
@@ -398,6 +443,15 @@
       <span class="name" id="manager-name-display">안전관리자 (겸직)</span>
     </div>
     
+    <!-- 섹션 탭 네비게이션 -->
+    <div class="section-tabs">
+      <button class="section-tab active" data-section="dashboard" onclick="switchSection('dashboard')">📊 대시보드</button>
+      <button class="section-tab" data-section="reports" onclick="switchSection('reports')">📋 신고 목록</button>
+      <button class="section-tab" data-section="tbm" onclick="switchSection('tbm')">🎙️ TBM 대본</button>
+    </div>
+    
+    <!-- 섹션 컨테이너 -->
+    <div id="section-dashboard" class="section-content active">
     <!-- 대시보드 요약 -->
     <div class="card dashboard-summary">
       <div class="card-title">📊 대시보드 요약</div>
@@ -435,6 +489,9 @@
     </div>
     
 
+    </div>  <!-- section-dashboard 끝 -->
+    
+    <div id="section-reports" class="section-content">
     <!-- 필터 바 -->
     <div class="card filter-bar">
       <div class="filter-search-row">
@@ -458,6 +515,24 @@
       </div>
       <div id="manager-reports-list">
         <p style="color:#999; font-size:0.85rem;">신고 내역이 없습니다.</p>
+      </div>
+    </div>
+    </div>  <!-- section-reports 끝 -->
+    
+    <div id="section-tbm" class="section-content">
+      <div class="card tbm-script-card">
+        <div class="card-title">🎙️ 오늘 TBM 대본</div>
+        <div id="tbm-script-content">
+          <p style="color:#999; font-size:0.85rem;">TBM 대본을 불러오는 중...</p>
+        </div>
+        <div style="margin-top:16px; display:flex; gap:8px;">
+          <button class="btn-primary" id="btn-generate-tbm" style="flex:1;">🔄 대본 새로 생성</button>
+        </div>
+        <div style="margin-top:12px; padding:12px; background:#f0f7ff; border-radius:8px; font-size:0.85rem;">
+          <strong>📌 사용 방법:</strong>
+          사업주가 "TBM 시작" 버튼을 누르면 대본이 화면에 표시되고, 근로자들이 들을 수 있습니다.
+          <br><em>(현재 MVP에서는 대본 텍스트만 제공됩니다. 음성 재생은 추후 구현.)</em>
+        </div>
       </div>
     </div>
     
@@ -760,6 +835,53 @@ function goToWorkerPage(page) {
   document.getElementById('worker-current-page').textContent = page;
   loadWorkerReports();
 }
+
+// ========== 섹션 전환 ==========
+function switchSection(sectionId) {
+  // 탭 버튼 활성 상태 업데이트
+  document.querySelectorAll('.section-tab').forEach(tab => {
+    tab.classList.remove('active');
+    if (tab.dataset.section === sectionId) {
+      tab.classList.add('active');
+    }
+  });
+  // 섹션 콘텐츠 표시
+  document.querySelectorAll('.section-content').forEach(section => {
+    section.classList.remove('active');
+  });
+  document.getElementById('section-' + sectionId).classList.add('active');
+  
+  // TBM 섹션이면 대본 로드
+  if (sectionId === 'tbm') {
+    loadTBMScript();
+  }
+}
+
+// ========== TBM 대본 로드 ==========
+async function loadTBMScript() {
+  const contentEl = document.getElementById('tbm-script-content');
+  const btn = document.getElementById('btn-generate-tbm');
+  
+  contentEl.innerHTML = '<p style="color:#999;">대본을 생성하는 중...</p>';
+  btn.disabled = true;
+  btn.textContent = '생성 중...';
+  
+  try {
+    const result = await apiFetch('/api/tbm/script');
+    if (result.script) {
+      contentEl.innerHTML = result.script.replace(/
+/g, '<br>');
+    } else {
+      contentEl.innerHTML = '<p style="color:#999;">대본을 생성할 수 없습니다.</p>';
+    }
+  } catch (e) {
+    contentEl.innerHTML = '<p style="color:#c0392b;">대본 생성 실패: ' + e.message + '</p>';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🔄 대본 새로 생성';
+  }
+}
+
 // ========== 대시보드 요약 ==========
 async function loadDashboard() {
   try {
