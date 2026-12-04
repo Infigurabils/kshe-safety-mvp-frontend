@@ -307,6 +307,40 @@
   @media (min-width: 640px) {
     body { padding: 24px; }
   }
+  /* 아래 탭 */
+  .section-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    background: #f0f0f0;
+    padding: 8px;
+    border-radius: 10px;
+  }
+  .section-tab {
+    padding: 10px 16px;
+    border: none;
+    background: transparent;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    color: #555;
+    transition: all 0.15s;
+  }
+  .section-tab:hover { background: #e0e0e0; }
+  .section-tab.active {
+    background: white;
+    color: #1a5276;
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+  .section-content {
+    display: none;
+  }
+  .section-content.active {
+    display: block;
+  }
+
   
 .tbm-script-card { background: #fff3e0; border: 2px solid #ff9800; }
   .tbm-script-content {
@@ -407,7 +441,7 @@
       <span class="name" id="manager-name-display">안전관리자 (겸직)</span>
     </div>
     
-    <!-- ===== 대시보드 요약 ===== -->
+    <!-- ===== 대시보드 (항상 보임) ===== -->
     <div class="card dashboard-summary">
       <div class="card-title">📊 대시보드</div>
       <div class="dashboard-grid">
@@ -430,43 +464,53 @@
       </div>
     </div>
     
-    <!-- ===== TBM 대본 ===== -->
-    <div class="card tbm-script-card">
-      <div class="card-title">🎙️ 오늘 TBM 대본</div>
-      <div id="tbm-script-content">
-        <p style="color:#999; font-size:0.85rem;">TBM 대본을 불러오는 중...</p>
-      </div>
-      <div style="margin-top:16px; display:flex; gap:8px;">
-        <button class="btn-primary" id="btn-generate-tbm" style="flex:1;">🔄 대본 새로 생성</button>
-      </div>
-      <div style="margin-top:12px; padding:12px; background:#f0f7ff; border-radius:8px; font-size:0.85rem;">
-        <strong>📌 사용 방법:</strong>
-        사업주가 "TBM 시작" 버튼을 누르면 대본이 화면에 표시되고, 근로자들이 들을 수 있습니다.
-        <br><em>(현재 MVP에서는 대본 텍스트만 제공됩니다. 음성 재생은 추후 구현.)</em>
+    <!-- ===== 아래 탭 ===== -->
+    <div class="section-tabs">
+      <button class="section-tab active" data-section="tbm" onclick="switchSection('tbm')">🎙️ TBM 대본</button>
+      <button class="section-tab" data-section="reports" onclick="switchSection('reports')">📋 신고 목록</button>
+    </div>
+    
+    <!-- TBM 대본 (기본 표시) -->
+    <div id="section-tbm" class="section-content active">
+      <div class="card tbm-script-card">
+        <div class="card-title">🎙️ 오늘 TBM 대본</div>
+        <div id="tbm-script-content">
+          <p style="color:#999; font-size:0.85rem;">TBM 대본을 불러오는 중...</p>
+        </div>
+        <div style="margin-top:16px; display:flex; gap:8px;">
+          <button class="btn-primary" id="btn-generate-tbm" style="flex:1;">🔄 대본 새로 생성</button>
+        </div>
+        <div style="margin-top:12px; padding:12px; background:#f0f7ff; border-radius:8px; font-size:0.85rem;">
+          <strong>📌 사용 방법:</strong>
+          사업주가 "TBM 시작" 버튼을 누르면 대본이 화면에 표시되고, 근로자들이 들을 수 있습니다.
+          <br><em>(현재 MVP에서는 대본 텍스트만 제공됩니다. 음성 재생은 추후 구현.)</em>
+        </div>
       </div>
     </div>
     
-    <!-- ===== 신고 목록 ===== -->
-    <div class="card">
-      <div class="card-title">📋 신고 목록 <span style="float:right; font-size:0.75rem; color:#999;"><span id="current-page">1</span> / <span id="total-pages">1</span> 페이지</span></div>
-      <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
-        <button class="status-quick-btn active" onclick="quickFilter('pending')" style="font-size:0.8rem; padding:6px 10px;">📋 처리 대기 (<span id="pending-count">-</span>)</button>
-        <button class="status-quick-btn" onclick="quickFilter('done')" style="font-size:0.8rem; padding:6px 10px;">✅ 완료 (<span id="done-count">-</span>)</button>
-        <button class="status-quick-btn" onclick="quickFilter('all')" style="font-size:0.8rem; padding:6px 10px;">🔍 전체 보기</button>
-      </div>
-      <div class="filter-search-row">
-        <input type="text" id="filter-search" class="filter-search" placeholder="🔍 내용 검색..." oninput="applyFilters()">
-      </div>
-      <div class="filter-sort-row">
-        <span style="font-size:0.8rem; color:#999; margin-right:8px;">정렬:</span>
-        <select id="sort-select" class="filter-select" onchange="applyFilters()">
-          <option value="newest">최신순</option>
-          <option value="oldest">오래된순</option>
-          <option value="status">상태별</option>
-        </select>
-      </div>
-      <div id="manager-reports-list">
-        <p style="color:#999; font-size:0.85rem;">신고 내역이 없습니다.</p>
+    <!-- 신고 목록 (선택 시 표시) -->
+    <div id="section-reports" class="section-content">
+      <div class="card">
+        <div class="card-title">📋 신고 목록 <span style="float:right; font-size:0.75rem; color:#999;"><span id="current-page">1</span> / <span id="total-pages">1</span> 페이지</span></div>
+        <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+          <button class="status-quick-btn active" onclick="quickFilter('pending')" style="font-size:0.8rem; padding:6px 10px;">📋 처리 대기 (<span id="pending-count">-</span>)</button>
+          <button class="status-quick-btn" onclick="quickFilter('done')" style="font-size:0.8rem; padding:6px 10px;">✅ 완료 (<span id="done-count">-</span>)</button>
+          <button class="status-quick-btn" onclick="quickFilter('all')" style="font-size:0.8rem; padding:6px 10px;">🔍 전체 보기</button>
+        </div>
+        <div class="filter-search-row">
+          <input type="text" id="filter-search" class="filter-search" placeholder="🔍 내용 검색..." oninput="applyFilters()">
+        </div>
+        <div class="filter-sort-row">
+          <span style="font-size:0.8rem; color:#999; margin-right:8px;">정렬:</span>
+          <select id="sort-select" class="filter-select" onchange="applyFilters()">
+            <option value="newest">최신순</option>
+            <option value="oldest">오래된순</option>
+            <option value="status">상태별</option>
+          </select>
+        </div>
+        <div id="manager-reports-list">
+          <p style="color:#999; font-size:0.85rem;">신고 내역이 없습니다.</p>
+        </div>
       </div>
     </div>
     
