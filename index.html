@@ -729,7 +729,7 @@ function applyFilters() {
   
   // 상태 필터
   if (statusFilter === 'pending') {
-    filtered = filtered.filter(r => r.status !== '완료');
+    filtered = filtered.filter(r => r.status !== '완료' && r.status !== '확정');
   } else if (statusFilter === 'done') {
     filtered = filtered.filter(r => r.status === '완료');
   }
