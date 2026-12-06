@@ -475,10 +475,10 @@
       <div class="card tbm-script-card">
         <div class="card-title">🎙️ 오늘 TBM 대본</div>
         <div id="tbm-script-content">
-          <p style="color:#999; font-size:0.85rem;">TBM 대본을 불러오는 중...</p>
+          <p style="color:#999; font-size:0.85rem;">TBM 대본이 없습니다. 아래 버튼을 눌러 생성하세요.</p>
         </div>
         <div style="margin-top:16px; display:flex; gap:8px;">
-          <button class="btn-primary" id="btn-generate-tbm" style="flex:1;">🔄 대본 새로 생성</button>
+          <button class="btn-primary" id="btn-generate-tbm" style="flex:1;" onclick="loadTBMScript()">🔄 대본 새로 생성</button>
         </div>
         <div style="margin-top:12px; padding:12px; background:#f0f7ff; border-radius:8px; font-size:0.85rem;">
           <strong>📌 사용 방법:</strong>
@@ -824,10 +824,7 @@ function switchSection(sectionId) {
   });
   document.getElementById('section-' + sectionId).classList.add('active');
   
-  // TBM 섹션이면 대본 로드
-  if (sectionId === 'tbm') {
-    loadTBMScript();
-  }
+  // TBM 섹션이면 대본 로드 (버튼으로만 생성)
 }
 
 // ========== TBM 대본 로드 ==========
