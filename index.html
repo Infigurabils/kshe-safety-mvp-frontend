@@ -180,6 +180,7 @@
   }
   .badge-pending { background: #f39c12; color: white; }
   .badge-done { background: #27ae60; color: white; }
+  .badge-confirmed { background: #9b59b6; color: white; }
   
   /* === 리스트 === */
   .report-item {
@@ -787,12 +788,19 @@ function applyFilters() {
   
   container.innerHTML = paginated.map(r => {
     let badgeClass = 'badge-pending';
-    if (r.status === '완료') badgeClass = 'badge-done';
+    let badgeText = '처리 대기';
+    if (r.status === '완료') {
+      badgeClass = 'badge-done';
+      badgeText = '완료';
+    } else if (r.status === '확정') {
+      badgeClass = 'badge-confirmed';
+      badgeText = '확정';
+    }
     
     return `
       <div class="report-item" onclick="openReviewModal(${r.id})">
         <div class="head">
-          <span class="badge ${badgeClass}">${r.status === '완료' ? '완료' : '처리 대기'}</span>
+          <span class="badge ${badgeClass}">${badgeText}</span>
           <span class="meta">${new Date(r.created_at).toLocaleString('ko')}</span>
         </div>
         <div class="content">${escapeHtml(r.content)}</div>
