@@ -498,6 +498,7 @@
           <button class="status-quick-btn" onclick="quickFilter('all')" style="font-size:0.8rem; padding:6px 10px;">🔍 전체 보기</button>
           <button class="status-quick-btn active" onclick="quickFilter('pending')" style="font-size:0.8rem; padding:6px 10px;">📋 처리 대기 (<span id="pending-count">-</span>)</button>
           <button class="status-quick-btn" onclick="quickFilter('done')" style="font-size:0.8rem; padding:6px 10px;">✅ 완료 (<span id="done-count">-</span>)</button>
+          <button class="status-quick-btn" onclick="quickFilter('confirmed')" style="font-size:0.8rem; padding:6px 10px;">📋 확정 (<span id="confirmed-count">-</span>)</button>
         </div>
         <div class="filter-search-row">
           <input type="text" id="filter-search" class="filter-search" placeholder="🔍 내용 검색..." oninput="applyFilters()">
@@ -733,6 +734,8 @@ function applyFilters() {
     filtered = filtered.filter(r => r.status !== '완료' && r.status !== '확정');
   } else if (statusFilter === 'done') {
     filtered = filtered.filter(r => r.status === '완료');
+  } else if (statusFilter === 'confirmed') {
+    filtered = filtered.filter(r => r.status === '확정');
   }
   
   // 검색 필터
@@ -868,6 +871,7 @@ async function loadDashboard() {
     document.getElementById('stat-done').textContent = counts['완료'];
     document.getElementById('pending-count').textContent = counts['신고됨'] + counts['검토중'] + counts['확인필요'] + counts['확정'];
     document.getElementById('done-count').textContent = counts['완료'];
+    document.getElementById('confirmed-count').textContent = counts['확정'];
     
     // 이번주 통계 가져오기
     const dashboard = await apiFetch('/api/dashboard');
