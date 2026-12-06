@@ -497,8 +497,8 @@
         <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
           <button class="status-quick-btn" onclick="quickFilter('all')" style="font-size:0.8rem; padding:6px 10px;">🔍 전체 보기</button>
           <button class="status-quick-btn active" onclick="quickFilter('pending')" style="font-size:0.8rem; padding:6px 10px;">📋 처리 대기 (<span id="pending-count">-</span>)</button>
-          <button class="status-quick-btn" onclick="quickFilter('done')" style="font-size:0.8rem; padding:6px 10px;">✅ 완료 (<span id="done-count">-</span>)</button>
           <button class="status-quick-btn" onclick="quickFilter('confirmed')" style="font-size:0.8rem; padding:6px 10px;">📋 확정 (<span id="confirmed-count">-</span>)</button>
+          <button class="status-quick-btn" onclick="quickFilter('done')" style="font-size:0.8rem; padding:6px 10px;">✅ 완료 (<span id="done-count">-</span>)</button>
         </div>
         <div class="filter-search-row">
           <input type="text" id="filter-search" class="filter-search" placeholder="🔍 내용 검색..." oninput="applyFilters()">
