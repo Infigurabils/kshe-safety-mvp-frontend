@@ -354,20 +354,6 @@
     overflow-y: auto;
   }
 
-  .date-picker-wrapper {
-    display: block;
-    padding: 8px;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    margin-bottom: 8px;
-    background: white;
-    transition: border-color 0.15s;
-  }
-  .date-picker-wrapper:hover {
-    border-color: #1a5276;
-    background: #f8f9fa;
-  }
-
 </style>
 </head>
 <body>
@@ -569,10 +555,8 @@
       <label for="modal-assign">조치 담당자 (선택)</label>
       <input type="text" id="modal-assign" placeholder="예: 생산과장 박씨">
       
-      <div class="date-picker-wrapper" onclick="document.getElementById('modal-due').click()">
-        <label for="modal-due" style="cursor:pointer;">조치 기한 (선택, YYYY-MM-DD)</label>
-        <input type="date" id="modal-due" style="cursor:pointer;">
-      </div>
+      <label for="modal-due">조치 기한 (선택, YYYY-MM-DD)</label>
+      <input type="date" id="modal-due">
       
       <button type="submit" class="btn-primary" style="margin-top:8px;">✅ 확정 및 저장</button>
     </form>
