@@ -884,6 +884,20 @@ function openReviewModal(reportId) {
   document.getElementById('modal-report-id').value = reportId;
   // 폼 초기화 (다른 신고 열 때 이전 값 남지 않게)
   document.getElementById('review-form').reset();
+  // 모든 필드 활성화 (이전 신고에서 disabled됐을 수 있음)
+  const fields = ['modal-risk-level', 'modal-measures', 'modal-assign', 'modal-due'];
+  fields.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = false;
+  });
+  // 경고 메시지 제거 (이전 신고에서 추가됐을 수 있음)
+  const existingWarning = document.getElementById('modal-already-decided-warning');
+  if (existingWarning) existingWarning.remove();
+  // 조치 완료 패널 숨기기 (기본은 숨김)
+  document.getElementById('modal-action-complete').classList.add('hidden');
+  // submit 버튼 활성화
+  const submitBtn = document.querySelector('#review-form button[type=submit]');
+  if (submitBtn) submitBtn.disabled = false;
   // 확정 상태면 readonly 처리할 필드들 미리 저장
   const modal = document.getElementById('review-modal');
   modal.classList.add('active');
