@@ -217,18 +217,20 @@
     overflow-y: auto;
   }
   .modal h2 { font-size: 1.1rem; margin-bottom: 16px; color: #1a5276; }
-  .modal .close-btn {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    left: auto;
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .modal-header .close-btn {
     background: none;
     border: none;
     font-size: 1.5rem;
     cursor: pointer;
     color: #999;
     padding: 0 4px;
-    z-index: 10;
+    margin-left: auto;
   }
   
   /* === 결과 표현 === */
@@ -533,9 +535,11 @@
 <!-- ====== 검토 모달 ====== -->
 <div class="modal-overlay" id="review-modal" onclick="if(event.target === this) closeReviewModal()">
   <div class="modal">
-    <button class="close-btn" onclick="closeReviewModal()">&times;</button>
-    <h2>📋 위험 검토 및 확정</h2>
-    <div id="modal-report-info"></div>
+      <div class="modal-header">
+        <button class="close-btn" onclick="closeReviewModal()">&times;</button>
+        <h2>📋 위험 검토 및 확정</h2>
+      </div>
+      <div id="modal-report-info"></div>
     <div style="margin:12px 0; font-size:0.85rem; color:#c0392b; background:#fde8e8; padding:8px; border-radius:6px;">
       ⚠️ AI는 초안만 제공했습니다. <strong>최종 위험 정도 결정과 조치 확정은 관리자의 권한</strong>입니다.
     </div>
