@@ -877,7 +877,15 @@ async function loadTBMScript() {
   try {
     const result = await apiFetch('/api/tbm/script');
     if (result.script) {
-      contentEl.innerHTML = result.script.replace(/\n/g, '<br>');
+      // Markdown heading + hr + bold → HTML 변환
+      const html = result.script
+        .replace(/^# (.+)$/gm, '<h1>$1</h1>')
+        .replace(/^## (.+)$/gm, '<h2>$2</h2>')
+        .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+        .replace(/^---$/gm, '<hr>')
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\n/g, '<br>');
+      contentEl.innerHTML = html;
     } else {
       contentEl.innerHTML = '<p style="color:#999;">대본을 생성할 수 없습니다.</p>';
     }
