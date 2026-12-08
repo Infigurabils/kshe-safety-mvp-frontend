@@ -513,8 +513,9 @@
           <span style="font-size:0.8rem; color:#999; margin-right:8px;">정렬:</span>
           <select id="sort-select" class="filter-select" onchange="applyFilters()">
             <option value="newest">최신순</option>
-            <option value="oldest">오래된순</option>
-            </select>
+              <option value="oldest">오래된순</option>
+              <option value="priority" selected>우선처리순 (처리대기→조치대기→완료)</option>
+              </select>
         </div>
         <div id="manager-reports-list">
           <p style="color:#999; font-size:0.85rem;">신고 내역이 없습니다.</p>
@@ -758,6 +759,15 @@ function applyFilters() {
     filtered.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
   } else if (sortValue === 'oldest') {
     filtered.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+  } else if (sortValue === 'priority') {
+    // 처리대기(신고됨·검토중·확인필요) → 조치대기(확정) → 완료 순, 그룹 내 오래된순
+    const priority = { '신고됨': 1, '검토중': 1, '확인필요': 1, '확정': 2, '완료': 3 };
+    filtered.sort((a, b) => {
+      const pa = priority[a.status] || 99;
+      const pb = priority[b.status] || 99;
+      if (pa !== pb) return pa - pb;
+      return new Date(a.created_at) - new Date(b.created_at);
+    });
   } else {
     filtered.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
   }
