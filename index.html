@@ -42,7 +42,7 @@
   .dashboard-summary .card-title { color: white; margin-bottom: 16px; }
   .dashboard-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 12px;
     margin-bottom: 12px;
   }
@@ -66,6 +66,7 @@
   .stat-card.warn { background: rgba(243,156,18,0.25); }
   .stat-card.pending { background: rgba(155,89,182,0.25); }
   .stat-card.done { background: rgba(39,174,96,0.25); }
+  .stat-card.pending-action { background: rgba(155,89,182,0.35); }
 
   .stat-card.week { background: rgba(231,76,60,0.2); }
   .week-stats-row {
@@ -454,6 +455,10 @@
         <div class="stat-card warn" style="cursor:default;">
           <div class="stat-number" id="stat-pending">-</div>
           <div class="stat-label">처리 대기</div>
+        </div>
+        <div class="stat-card pending-action" style="cursor:default;">
+          <div class="stat-number" id="stat-pending-action">-</div>
+          <div class="stat-label">조치대기</div>
         </div>
         <div class="stat-card done" style="cursor:default;">
           <div class="stat-number" id="stat-done">-</div>
@@ -878,9 +883,10 @@ async function loadDashboard() {
     });
     
     document.getElementById('stat-total').textContent = reports.length;
-    document.getElementById('stat-pending').textContent = counts['신고됨'] + counts['검토중'] + counts['확인필요'] + counts['확정'];
+    document.getElementById('stat-pending').textContent = counts['신고됨'] + counts['검토중'] + counts['확인필요'];
+    document.getElementById('stat-pending-action').textContent = counts['확정'];
     document.getElementById('stat-done').textContent = counts['완료'];
-    document.getElementById('pending-count').textContent = counts['신고됨'] + counts['검토중'] + counts['확인필요'] + counts['확정'];
+    document.getElementById('pending-count').textContent = counts['신고됨'] + counts['검토중'] + counts['확인필요'];
     document.getElementById('done-count').textContent = counts['완료'];
     document.getElementById('confirmed-count').textContent = counts['확정'];
     
