@@ -1113,6 +1113,7 @@ document.getElementById('review-form').addEventListener('submit', async (e) => {
     
     closeReviewModal();
     alert('검토 및 확정 완료!');
+    await loadDashboard();
     await loadFilteredReports();
   } catch (e) {
     alert('저장 실패: ' + e.message);
