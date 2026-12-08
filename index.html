@@ -462,7 +462,7 @@
       </div>
       <div class="week-stats-row">
         <span>이번 주 신규: <strong id="stat-week-new">-</strong>건</span>
-        <span>이번 주 확정: <strong id="stat-week-decided">-</strong>건</span>
+        <span>이번 주 조치대기: <strong id="stat-week-decided">-</strong>건</span>
         <span>이번 주 완료: <strong id="stat-week-completed">-</strong>건</span>
       </div>
     </div>
@@ -498,7 +498,7 @@
         <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
           <button class="status-quick-btn" onclick="quickFilter('all')" style="font-size:0.8rem; padding:6px 10px;">🔍 전체 보기</button>
           <button class="status-quick-btn active" onclick="quickFilter('pending')" style="font-size:0.8rem; padding:6px 10px;">📋 처리 대기 (<span id="pending-count">-</span>)</button>
-          <button class="status-quick-btn" onclick="quickFilter('confirmed')" style="font-size:0.8rem; padding:6px 10px;">📋 확정 (<span id="confirmed-count">-</span>)</button>
+          <button class="status-quick-btn" onclick="quickFilter('confirmed')" style="font-size:0.8rem; padding:6px 10px;">📋 조치대기 (<span id="confirmed-count">-</span>)</button>
           <button class="status-quick-btn" onclick="quickFilter('done')" style="font-size:0.8rem; padding:6px 10px;">✅ 완료 (<span id="done-count">-</span>)</button>
         </div>
         <div class="filter-search-row">
@@ -797,7 +797,7 @@ function applyFilters() {
       badgeText = '완료';
     } else if (r.status === '확정') {
       badgeClass = 'badge-confirmed';
-      badgeText = '확정';
+      badgeText = '조치대기';
     }
     
     return `
