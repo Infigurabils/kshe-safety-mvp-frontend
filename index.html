@@ -558,9 +558,10 @@
       <label for="modal-assign">조치 담당자 (선택)</label>
       <input type="text" id="modal-assign" placeholder="예: 생산과장 박씨">
       
-      <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;" onclick="document.getElementById('modal-due').focus(); event.stopPropagation();">
-        <label for="modal-due" style="font-size:0.85rem; color:#555; margin-bottom:0; white-space:nowrap; cursor:pointer; flex:0 0 auto;">조치 기한</label>
+      <label for="modal-due" style="font-size:0.85rem; color:#555; margin-bottom:4px; display:block; cursor:pointer;">조치 기한 (선택, YYYY-MM-DD)</label>
+      <div style="display:flex; gap:8px; align-items:center;">
         <input type="date" id="modal-due" style="flex:1; padding:12px; border:1px solid #ddd; border-radius:8px; font-size:1rem; font-family:inherit; background:#fafafa; cursor:pointer;">
+        <span style="background:#1a5276; color:white; border-radius:8px; padding:12px 14px; font-size:1.2rem; cursor:pointer; user-select:none; touch-action:manipulation;" onclick="document.getElementById('modal-due').click(); event.stopPropagation();">📅</span>
       </div>
       
       <button type="submit" class="btn-primary" style="margin-top:8px;">✅ 확정 및 저장</button>
