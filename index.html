@@ -560,8 +560,8 @@
       
       <label for="modal-due" style="font-size:0.85rem; color:#555; margin-bottom:4px; display:block; cursor:pointer;">조치 기한 (선택, YYYY-MM-DD)</label>
       <div style="display:flex; gap:8px; align-items:center;">
-        <input type="date" id="modal-due" style="flex:1; padding:12px; border:1px solid #ddd; border-radius:8px; font-size:1rem; font-family:inherit; background:#fafafa; cursor:pointer;">
-        <span style="background:#1a5276; color:white; border-radius:8px; padding:12px 14px; font-size:1.2rem; cursor:pointer; user-select:none; touch-action:manipulation;" onclick="document.getElementById('modal-due').click(); event.stopPropagation();">📅</span>
+        <input type="date" id="modal-due" style="flex:1; padding:12px; border:1px solid #ddd; border-radius:8px; font-size:1rem; font-family:inherit; background:#fafafa; cursor:pointer;" onclick="openDatePicker()">
+        <span style="background:#1a5276; color:white; border-radius:8px; padding:12px 14px; font-size:1.2rem; cursor:pointer; user-select:none; touch-action:manipulation;" onclick="openDatePicker(); event.stopPropagation();">📅</span>
       </div>
       
       <button type="submit" class="btn-primary" style="margin-top:8px;">✅ 확정 및 저장</button>
@@ -1131,7 +1131,21 @@ function escapeHtml(str) {
   return div.innerHTML;
 }
 
-// ========== 초기 로드 ==========
+// ========== 날짜Picker 열기 (모바일 대응) ==========
+function openDatePicker() {
+  const input = document.getElementById('modal-due');
+  if (!input) return;
+  // 우선 focus
+  input.focus();
+  // showPicker API 지원 시 사용 (Chrome 99+, Safari 16.4+)
+  if (typeof input.showPicker === 'function') {
+    try { input.showPicker(); return; } catch(e) {}
+  }
+  // 클릭 이벤트 발생 (모바일에서 picker 열기)
+  setTimeout(() => {
+    input.click();
+  }, 50);
+}
 // 페이지 로드 시 데이터 미리 가져오기 (관리자 클릭 시 즉시 표시)
 (async () => {
   try {
